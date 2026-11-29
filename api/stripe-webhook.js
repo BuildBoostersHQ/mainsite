@@ -310,7 +310,7 @@ module.exports = async function handler(req, res) {
         });
         const linkData = await linkRes.json().catch(() => ({}));
         prospect_linked = linkData.linked || false;
-      } catch {}
+      } catch (e) { console.error('[stripe-webhook] prospect link failed:', e.message); }
     }
 
     // No prospect record means they found us on their own. Look their business up on Google by

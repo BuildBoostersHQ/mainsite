@@ -85,8 +85,6 @@ module.exports = async function handler(req, res) {
       body: JSON.stringify({
         prefill: merged_prefill,
         options: merged_options,
-        prospect_name: prospect.name || null,
-        prospect_trade: prospect.trade || null,
       }),
     });
 

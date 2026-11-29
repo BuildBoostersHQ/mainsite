@@ -71,5 +71,37 @@
       "path": "/api/photo-reminders",
       "schedule": "0 16 * * *"
     }
-  ]
+  ],
+  "functions": {
+    "api/build-site.js": {
+      "maxDuration": 300
+    },
+    "api/write-copy.js": {
+      "maxDuration": 300
+    },
+    "api/process-photos.js": {
+      "maxDuration": 300
+    },
+    "api/customer-list.js": {
+      "maxDuration": 300
+    },
+    "api/holiday-text.js": {
+      "maxDuration": 300
+    },
+    "api/weekly-update.js": {
+      "maxDuration": 300
+    },
+    "api/form-check.js": {
+      "maxDuration": 300
+    },
+    "api/review-inbox.js": {
+      "maxDuration": 120
+    },
+    "api/send-asks.js": {
+      "maxDuration": 120
+    },
+    "api/auto-build.js": {
+      "maxDuration": 300
+    }
+  }
 }
