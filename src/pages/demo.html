@@ -231,7 +231,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
       <p class="lead" data-f="heroSub"></p>
       <div class="ctas">
         <a class="btn" href="#estimate">Get My Free Estimate <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-        <span class="btn line">Call <span data-f="phone"></span></span>
+        <a class="btn line" data-tel>Call <span data-f="phone"></span></a>
       </div>
       <div class="checks">
         <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5L20 7"/></svg>Licensed &amp; insured</span>
@@ -348,7 +348,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
   <div id="toast" role="status"></div>
 </div></section>
 
-<div class="mbar"><span class="btn line">Call now</span><a class="btn" href="#estimate">Free Estimate</a></div>
+<div class="mbar"><a class="btn line" data-tel>Call now</a><a class="btn" href="#estimate">Free Estimate</a></div>
 
 <script>
 /* Prospect logo support for all demo styles: show their logo in the header and pull brand colors from it. */
@@ -558,6 +558,8 @@ function render(){
     year:new Date().getFullYear()
   };
   document.querySelectorAll("[data-f]").forEach(el=>{el.textContent=F[el.dataset.f]??""});
+  var telHref="tel:+1"+String(F.phone||"").replace(/\D/g,"").slice(-10);
+  document.querySelectorAll("[data-tel]").forEach(a=>{a.href=telHref});
   const words=biz.replace(/\b(llc|inc|corp|co)\.?$/i,"").trim().split(/\s+/);
   let cut=words[0].length<4&&words.length>2?2:1;
   if(words.length===1)cut=1;

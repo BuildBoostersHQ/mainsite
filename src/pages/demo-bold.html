@@ -184,7 +184,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
       <div class="badge"><span>★★★★★</span>5-star rated in <span data-f="city" style="color:inherit;letter-spacing:.14em"></span></div>
       <h1><span data-f="h1a"></span> <em data-f="h1b"></em></h1>
       <p class="lead" data-f="heroSub"></p>
-      <div class="ctas"><a class="btn" href="#estimate">Get My Free Estimate</a><span class="btn out">Call <span data-f="phone"></span></span></div>
+      <div class="ctas"><a class="btn" href="#estimate">Get My Free Estimate</a><a class="btn out" data-tel>Call <span data-f="phone"></span></a></div>
     </div>
     <form class="quote" id="estimate" data-demo>
       <h2>Free estimate</h2>
@@ -260,7 +260,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
 </div></section>
 
 <footer><div class="wrap"><span>© <span data-f="year"></span> <span data-f="biz"></span><span data-f="licLine"></span></span><span>Terms &amp; Conditions · Privacy Policy</span></div></footer>
-<div class="mbar"><span class="btn out">Call now</span><a class="btn" href="#estimate">Free Estimate</a></div>
+<div class="mbar"><a class="btn out" data-tel>Call now</a><a class="btn" href="#estimate">Free Estimate</a></div>
 
 <script>
 /* Prospect logo support for all demo styles: show their logo in the header and pull brand colors from it. */
@@ -484,6 +484,8 @@ const F={biz:D.biz,city:D.city,phone:D.phone,own:D.own,tagline:`${D.t.n} · ${D.
   ctaSub:`Send the form or text us a photo of the job. We usually reply within 30 minutes during business hours.`,
   licLine:D.lic?` · License #${D.lic}`:"",year:D.year};
 document.querySelectorAll("[data-f]").forEach(el=>{el.textContent=F[el.dataset.f]??""});
+  var telHref="tel:+1"+String(F.phone||"").replace(/\D/g,"").slice(-10);
+  document.querySelectorAll("[data-tel]").forEach(a=>{a.href=telHref});
 $("#mark").innerHTML=D.icon;
 $("#heroImg").style.backgroundImage=`url("${im(D.tk,"hero")}")`;
 const ni=$("#noteImg");ni.src=im(D.tk,"note");ni.alt=`${D.own}, owner of ${D.biz}`;
