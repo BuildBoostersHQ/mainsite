@@ -19,6 +19,7 @@
 //        LEGAL_SOURCE_TOKEN, plus the two Supabase variables.
 const { sb, allowed, configured } = require('./_sb');
 const { buildClientJson } = require('./client-json');
+const { preparePhotos } = require('./_google-photos');
 const { checkDomains, registerDomain } = require('./domain');
 
 const cfAccount = () => (process.env.CLOUDFLARE_ACCOUNT_ID || '').trim();
@@ -83,7 +84,7 @@ module.exports = async function handler(req, res) {
 
     // ---- Step 1: Look up the client ----
     const rows = await sb(`${TABLE}?code=eq.${encodeURIComponent(code)}&select=*&limit=1`);
-    const row = rows[0];
+    let row = rows[0];
     if (!row) return res.status(404).json({ error: 'not_found' });
     // A finished site is only built again when the caller asks for a rebuild: the client sent the
     // setup form after a basics build, so client.json is written again from their answers.
@@ -100,6 +101,9 @@ module.exports = async function handler(req, res) {
     const name = fullRepo.split('/')[1];
 
     // ---- Step 2: Generate client.json ----
+    // First make sure the photos are ready: pull the Google profile photos if that has not happened
+    // yet, and screen any photo that is still waiting. This never stops a build.
+    row = await preparePhotos(req, row);
     let clientJson;
     try {
       const result = buildClientJson(row);
