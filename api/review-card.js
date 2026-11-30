@@ -10,8 +10,10 @@
 //   Page 2, backs:  their logo, "How did we do?", a QR code to their review link, and a line
 //                   with their phone number for questions or concerns, so an unhappy customer
 //                   calls first
-// A client with no logo of their own (logo_url in their answers) gets the trade emblem beside
-// their name, the same lockup as their website header.
+// Their logo is the one they added on their setup page. It sits in private storage, so the picture
+// itself is written into the page (once, however many cards there are) and the page still prints
+// with no internet. A plain https link in their answers as logo_url is used when there is no file.
+// A client with neither gets the trade emblem beside their name, the same lockup as their website header.
 // Print double-sided, flipping on the long edge, then cut on the dashed lines. Open the page in
 // Chrome and print to PDF with margins set to "None" and background graphics on.
 //
@@ -26,6 +28,7 @@
 // With none of these the endpoint says so and prints nothing. A card never points anywhere else.
 const { sb, allowed, configured } = require('./_sb');
 const { qrSvg } = require('./_qr');
+const { downloadLogo, dataUri } = require('./_logo');
 const CODE = /^[a-f0-9]{16,64}$/i;
 
 // The six site looks, mirrored from the client template's src/lib/styles.js and looks.css, so a
@@ -110,7 +113,13 @@ function cardHtml({ business, reviewUrl, style, brandColor, phone, domain, logo,
   const qr = qrSvg(reviewUrl, { dark: '#111111', light: '#ffffff', quiet: 2 });
   const contact = [prettyPhone(phone), domain].filter(Boolean).map(esc).join(' &nbsp;·&nbsp; ');
   // Their own logo when there is one. Otherwise the emblem and name, the way their site header has it.
-  const lockup = (cls) => logo
+  // A logo from their setup page arrives as the picture itself (a data: address made by ./_logo.js).
+  // It is written into the page once, in the styles, and each card shows it from there, because
+  // sixteen copies of the file would make the page far too heavy.
+  const embedded = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(String(logo || '')) ? logo : '';
+  const lockup = (cls) => embedded
+    ? `<div class="logo ${cls}"><span class="pic" role="img" aria-label="${name}"></span></div>`
+    : logo
     ? `<div class="logo ${cls}"><img src="${esc(logo)}" alt="${name}"></div>`
     : `<div class="logo ${cls}">${emblemSvg(trade)}<b>${name}</b></div>`;
 
@@ -164,7 +173,11 @@ body { font-family: ${look.body}; -webkit-print-color-adjust: exact; print-color
 .logo.big .mark { width: 0.44in; height: 0.44in; }
 .logo.big b { font-size: ${(25 * look.wmScale * long).toFixed(1)}pt; text-align: left; max-width: 2.45in; }
 .logo.big img { max-height: 1in; max-width: 2.6in; display: block; }
-
+${embedded ? `:root { --logo: url("${embedded}"); }
+.logo .pic { display: block; background: var(--logo) center / contain no-repeat; }
+.logo.small .pic { width: 100%; max-width: 1.8in; height: 0.4in; background-position: left center; }
+.logo.big .pic { width: 2.6in; height: 1in; }
+` : ''}
 .front { background: ${main}; color: #fff; display: flex; align-items: center; justify-content: center; text-align: center; padding: 0.22in; outline-color: rgba(255,255,255,.35); }
 .front .contact { margin-top: 0.15in; font-size: 8.8pt; font-weight: 600; opacity: .92; }
 
@@ -218,13 +231,16 @@ module.exports = async function handler(req, res) {
       });
     }
 
+    // The logo from their setup page first, then a link set by hand. A storage hiccup prints the emblem card.
+    const stored = await downloadLogo(row.id).catch((e) => { console.error('review-card: logo not read:', e.message); return null; });
+
     let html;
     try {
       html = cardHtml({
         business, reviewUrl, style, domain,
         brandColor: a.brand_color,
         phone: row.ghl_phone_number || a.business_phone,
-        logo: cleanLink(a.logo_url),
+        logo: stored ? dataUri(stored) : cleanLink(a.logo_url),
         trade: a.trade,
       });
     } catch (e) {

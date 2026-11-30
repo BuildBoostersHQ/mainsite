@@ -215,6 +215,18 @@ alter table public.job_events
 alter table public.client_onboarding
   add column if not exists last_photo_ask_at timestamptz;
 
+-- Added for the Google photo pull (/api/google-photos): a new client's Google profile photos are saved
+-- into their photo folder with names that start with "google-", so the site has real photos from day one.
+--   google_photos             what was pulled: the place id, and for each photo its file name, who posted
+--                             it on Google (the attribution) and whether that was the business itself
+--   google_photos_pulled_at   when the pull finished. Set means it never runs again for that place
+--   google_photos_started_at  set while a pull is running, so two cannot run at once
+-- These photos never count toward photo_count, so the photo reminders keep asking for job photos.
+alter table public.client_onboarding
+  add column if not exists google_photos jsonb,
+  add column if not exists google_photos_pulled_at timestamptz,
+  add column if not exists google_photos_started_at timestamptz;
+
 -- Safety net: once a week, check for an EIN that has sat for more than 60 days and delete it by hand:
 --   update public.client_onboarding set ein_private = null, ein_deleted_at = now()
 --   where ein_private is not null and ein_provided_at < now() - interval '60 days';
