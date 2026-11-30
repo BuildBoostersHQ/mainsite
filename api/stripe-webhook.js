@@ -25,9 +25,9 @@ const TIERS = {
   57600:  { tier: 'all_in_one',      billing_cycle: 'monthly' },
   82900:  { tier: 'all_in_one',      billing_cycle: 'quarterly' },
   279000: { tier: 'all_in_one',      billing_cycle: 'annual' },
-  79400:  { tier: 'dominance',       billing_cycle: 'monthly' },
-  142500: { tier: 'dominance',       billing_cycle: 'quarterly' },
-  497000: { tier: 'dominance',       billing_cycle: 'annual' },
+  108700: { tier: 'dominance',       billing_cycle: 'monthly' },
+  226500: { tier: 'dominance',       billing_cycle: 'quarterly' },
+  790000: { tier: 'dominance',       billing_cycle: 'annual' },
   // Earlier plans
   7900:   { tier: 'website',         billing_cycle: 'monthly' },
   19700:  { tier: 'all_in_one',      billing_cycle: 'monthly' },
