@@ -78,6 +78,10 @@ html,body{margin:0;padding:0;background:#fff}
 .ob .ob-color input[type=color]{flex:none;width:56px;min-height:44px;height:44px;padding:3px;cursor:pointer}
 .ob-link{background:none;border:0;padding:0;min-height:44px;font:700 14px "Plus Jakarta Sans",system-ui,sans-serif;color:#0b2440;text-decoration:underline;cursor:pointer}
 .ob-wide{max-width:600px}
+.ob-logo-have{display:inline-block;max-width:100%;margin-bottom:12px;padding:16px 20px;border:1px solid #c3ccd8;border-radius:8px;background:#f3f5f8}
+.ob-logo-have img{display:block;max-width:100%;max-height:72px;width:auto;height:auto}
+.ob-logo-up .ob-row{align-items:center}
+.ob-logo-up .ob-note{font-size:15px;color:#4a5767}
 .ob-consent{display:grid;gap:16px;max-width:600px;margin-bottom:24px}
 .ob label.ob-check{display:flex;align-items:flex-start;gap:12px;margin:0;font-size:15px;font-weight:400;line-height:1.55;color:#4a5767;cursor:pointer}
 .ob-check input{margin-top:1px}
