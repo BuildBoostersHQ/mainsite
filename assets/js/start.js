@@ -209,6 +209,108 @@
     color.addEventListener('change', function () { save('brand_color', color.value, true); colorState(); });
     colorClear.addEventListener('click', function () { save('brand_color', '', true); colorState(); });
 
+    /* Logo: optional, and sent as the file it is, so a see-through PNG stays see-through. It saves on
+       its own the moment it is picked, like the photos. A save that fails is tried once more, and after
+       that the file is kept so one tap on "Try again" sends it without picking it a second time. */
+    var LOGO_MAX = 2 * 1024 * 1024, LOGO_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
+    var LOGO_TYPE_MSG = 'That file will not work as a logo. Please pick a PNG, JPG or WebP file.';
+    var LOGO_BIG_MSG = 'That file is over 2 MB, which is too big. Please pick a smaller copy of your logo.';
+    var lBtn = $('ob-logo-btn'), lIn = $('ob-logo-input'), lHave = $('ob-logo-have'), lImg = $('ob-logo-img');
+    var lRemove = $('ob-logo-remove'), lStatus = $('ob-logo-status');
+    var lWaiting = null, lShown = '', lTouched = false;
+    function logoShow(src) {
+      if (lShown && lShown !== src && lShown.indexOf('blob:') === 0) URL.revokeObjectURL(lShown);
+      lShown = src || '';
+      if (src) lImg.src = src; else lImg.removeAttribute('src');
+      lHave.hidden = !src; lRemove.hidden = !src;
+      lBtn.textContent = lWaiting ? 'Try again' : src ? 'Use a different logo' : 'Add your logo';
+    }
+    function logoPost(body) {
+      body.code = code;
+      return fetch('/api/client-logo', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+        .then(function (r) {
+          return r.json().catch(function () { return {}; }).then(function (j) {
+            if (r.ok) return j;
+            var e = new Error('Request failed: ' + r.status); e.reason = r.status === 400 ? j.error : ''; throw e;
+          });
+        });
+    }
+    /* A bad file is not worth a second try. Anything else is, once, after a short wait. */
+    function logoTwice(body) {
+      return logoPost(body).catch(function (e) {
+        if (e.reason) throw e;
+        return new Promise(function (resolve) { setTimeout(resolve, 2000); }).then(function () { return logoPost(body); });
+      });
+    }
+    function logoRead(blob) {
+      return new Promise(function (resolve, reject) {
+        var fr = new FileReader();
+        fr.onload = function () { resolve(String(fr.result).split(',')[1] || ''); };
+        fr.onerror = function () { reject(new Error('could not read the file')); };
+        fr.readAsDataURL(blob);
+      });
+    }
+    /* A logo over the limit is made smaller on the phone first. A JPG stays a JPG and anything else
+       becomes a PNG, so a see-through background is kept. */
+    function logoFit(file) {
+      if (file.size <= LOGO_MAX) return Promise.resolve(file);
+      return new Promise(function (resolve, reject) {
+        var big = new Error('too big'); big.reason = 'logo_too_big';
+        var img = new Image(), url = URL.createObjectURL(file);
+        img.onload = function () {
+          var scale = Math.min(1, 1200 / Math.max(img.width, img.height));
+          var c = document.createElement('canvas');
+          c.width = Math.max(1, Math.round(img.width * scale)); c.height = Math.max(1, Math.round(img.height * scale));
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          URL.revokeObjectURL(url);
+          if (!c.toBlob) return reject(big);
+          c.toBlob(function (b) { if (b && b.size <= LOGO_MAX) resolve(b); else reject(big); }, file.type === 'image/jpeg' ? 'image/jpeg' : 'image/png', 0.9);
+        };
+        img.onerror = function () { URL.revokeObjectURL(url); var e = new Error('not an image'); e.reason = 'logo_invalid'; reject(e); };
+        img.src = url;
+      });
+    }
+    function logoSend(file) {
+      lTouched = true; lBtn.disabled = true; lRemove.disabled = true;
+      lStatus.textContent = 'Saving your logo.';
+      logoFit(file).then(function (blob) {
+        if (demo) return blob;
+        return logoRead(blob).then(function (data) { return logoTwice({ logo: data }); }).then(function () { return blob; });
+      }).then(function (blob) {
+        lWaiting = null;
+        logoShow(URL.createObjectURL(blob));
+        lStatus.textContent = demo ? 'Sample page, nothing is saved.' : 'Your logo is saved, and it goes at the top of your website.';
+      }).catch(function (e) {
+        if (e.reason === 'logo_too_big' || e.reason === 'logo_invalid') { lWaiting = null; lStatus.textContent = e.reason === 'logo_too_big' ? LOGO_BIG_MSG : LOGO_TYPE_MSG; }
+        else { lWaiting = file; lStatus.textContent = 'Your logo did not save. Check your connection, then tap "Try again".'; }
+        logoShow(lShown);
+      }).then(function () { lBtn.disabled = false; lRemove.disabled = false; lIn.value = ''; });
+    }
+    lBtn.addEventListener('click', function () { if (lWaiting) logoSend(lWaiting); else lIn.click(); });
+    lIn.addEventListener('change', function () {
+      var file = (lIn.files || [])[0];
+      if (!file) return;
+      lWaiting = null;
+      if (LOGO_TYPES.indexOf(file.type) < 0) { lStatus.textContent = LOGO_TYPE_MSG; lIn.value = ''; logoShow(lShown); return; }
+      logoSend(file);
+    });
+    lRemove.addEventListener('click', function () {
+      lTouched = true; lBtn.disabled = true; lRemove.disabled = true;
+      lStatus.textContent = 'Removing your logo.';
+      (demo ? Promise.resolve() : logoTwice({ remove: true })).then(function () {
+        lWaiting = null; logoShow('');
+        lStatus.textContent = demo ? 'Sample page, nothing is saved.' : 'Your logo is removed, and your business name goes at the top of your website instead.';
+      }).catch(function () {
+        lStatus.textContent = 'That did not go through. Please try again.';
+      }).then(function () { lBtn.disabled = false; lRemove.disabled = false; });
+    });
+    /* A logo saved on an earlier visit shows again. With none, the picture fails to load and the box stays hidden. */
+    if (!demo) {
+      var lOld = new Image();
+      lOld.onload = function () { if (lTouched) return; logoShow(lOld.src); lStatus.textContent = 'Your logo is saved, and it goes at the top of your website.'; };
+      lOld.src = '/api/client-logo?code=' + encodeURIComponent(code) + '&t=' + Date.now();
+    }
+
     var rem = $('ob-photo_reminders');
     rem.checked = answers.photo_reminders === true;
     rem.addEventListener('change', function () { save('photo_reminders', rem.checked, true); });

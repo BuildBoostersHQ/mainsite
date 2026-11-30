@@ -4,6 +4,7 @@
 // GET /api/client-json?code=<code>           → { ok, client_json }
 // GET /api/client-json?code=<code>&download  → client.json file download
 const { sb, allowed, configured } = require('./_sb');
+const { downloadLogo, sitePath, SITE_PATH } = require('./_logo');
 
 const TABLE = 'client_onboarding';
 const CODE = /^[A-Za-z0-9_-]{12,64}$/;
@@ -117,7 +118,19 @@ function extractFacts(a) {
   return facts;
 }
 
-function buildClientJson(row) {
+// What goes in brand.logo. The logo a client adds on their setup page sits in private storage, so
+// the caller says where it will be on the site (extras.logo, a path like /client/logo-1a2b3c4d.png,
+// once /api/build-site has put the file in the client's repo). A plain https link set by hand in
+// their answers as logo_url is used when there is no file. With neither, the site header shows the
+// trade emblem beside their name.
+function siteLogo(a, extras) {
+  const placed = String((extras && extras.logo) || '');
+  if (SITE_PATH.test(placed)) return placed;
+  const link = String(a.logo_url || '').trim();
+  return /^https:\/\/[^\s"'<>]+$/i.test(link) ? link : '';
+}
+
+function buildClientJson(row, extras) {
   const a = { ...(row.prefill || {}), ...(row.answers || {}) };
   const code = row.code || '';
   const trade = a.trade || '';
@@ -184,7 +197,7 @@ function buildClientJson(row) {
     },
 
     brand: {
-      logo: '',
+      logo: siteLogo(a, extras),
       main: a.brand_color || '',
       accent: '',
     },
@@ -256,7 +269,9 @@ module.exports = async function handler(req, res) {
     const row = rows[0];
     if (!row) return res.status(404).json({ error: 'not_found' });
 
-    const result = buildClientJson(row);
+    // The same brand.logo the site build writes: where their logo file goes in their repo.
+    const logo = await downloadLogo(row.id).catch(() => null);
+    const result = buildClientJson(row, { logo: logo ? sitePath(logo) : '' });
 
     if ('download' in (req.query || {})) {
       res.setHeader('Content-Type', 'application/json');
