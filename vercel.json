@@ -105,6 +105,9 @@
     },
     "api/auto-build.js": {
       "maxDuration": 300
+    },
+    "api/client-logo.js": {
+      "maxDuration": 60
     }
   }
 }
