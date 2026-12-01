@@ -16,8 +16,9 @@ const partial = {
   tracking: read('partials/tracking.html'),
 };
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
-const FONTS = '<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n' +
-  '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Dancing+Script:wght@600&family=Barlow+Condensed:wght@600;700;800&display=swap">';
+// Fonts are self-hosted (assets/fonts, declared at the top of site.css). The body font is preloaded so the first text paints in it.
+const FONTS = '<link rel="preload" as="font" type="font/woff2" href="/assets/fonts/plus-jakarta-sans.woff2" crossorigin>';
+const HOME_HERO = 'https://files.leadconnectorhq.com/file/6af51a70bd36322ae245d5a1/bb-hero.webp'; // same file as .hero-img in site.css
 const GHL_TRACKING = '<script src="https://api.buildboosters.com/js/external-tracking.js" data-tracking-id="tk_53b0e0def7d74d778248b3245d390098" defer></script>';
 // GHL chat widget. It goes in the <head> with preconnects so it starts loading with the page instead of after it,
 // and it fades in (see the chat-widget rule below) instead of popping in.
@@ -106,6 +107,8 @@ function render(name, fm, body) {
   // Demo sites: apply the visitor's saved light/dark choice before paint (toggle lives in demo.js).
   if (layout === 'demo') html += '<script>try{var bbT=localStorage.getItem("bbTheme");if(bbT)document.documentElement.setAttribute("data-theme",bbT)}catch(e){}</script>\n';
   if (layout === 'site') html += FONTS + '\n<link rel="stylesheet" href="/assets/css/site.css">\n';
+  // The hero photo is a CSS background, which the browser finds late. Preloading it gets the biggest thing on screen painted sooner.
+  if (name === 'index') html += `<link rel="preload" as="image" href="${HOME_HERO}" fetchpriority="high">\n`;
   // Chat widget on every page except the client demo sites (and any page that sets chat: false).
   // A2P texting rules: the chat widget may not sit on a page that also has a form collecting a phone number
   // or SMS consent (contact, lead, landing or booking forms), so those pages are skipped automatically.
@@ -149,6 +152,19 @@ function linkPhone(html) {
     out.push(skip > 0 ? part : part.split(PHONE).join(`<a class="tel" href="tel:+17869338832">${PHONE}</a>`));
   }
   return out.join('');
+}
+
+// Image sizes: every <img> gets its real width and height, so the browser holds the right space for it before it
+// loads and the page doesn't jump. Sizes are the files' actual pixels. Add a line here when a new image is uploaded.
+const IMG_SIZE = { 'bb-t-roofing.webp': [1280, 720], 'bb-t-remodeling.webp': [640, 480], 'bb-t-remodel2.webp': [480, 360], 'bb-t-hvac.webp': [800, 1000],
+  'bb-t-landscaping.webp': [1280, 720], 'bb-t-painting.webp': [800, 1000], 'bb-t-plumbing.webp': [640, 480], 'bb-t-handyman.webp': [1280, 720],
+  'bb-client-mockup.webp': [792, 397], 'bb-t-pressure.webp': [1280, 720], 'bb-t-electrical.webp': [1280, 720] };
+function sizeImages(html) {
+  return html.replace(/<img\b[^>]*>/g, (tag) => {
+    if (/\swidth=/.test(tag)) return tag;
+    const size = IMG_SIZE[((tag.match(/\ssrc="[^"]*\/([^"\/?]+)"/) || [])[1])];
+    return size ? tag.replace(/^<img/, `<img width="${size[0]}" height="${size[1]}"`) : tag;
+  });
 }
 
 function copyDir(from, to) {
@@ -257,7 +273,7 @@ const urls = [];
 for (const { name, fm, body } of pages) {
   const content = name === 'blog' ? blogIndex(body, posts) : addAuthor(body);
   const { html, urlPath, noindex } = render(name, fm, content);
-  fs.writeFileSync(path.join(OUT, name + '.html'), linkPhone(labelTables(html)));
+  fs.writeFileSync(path.join(OUT, name + '.html'), sizeImages(linkPhone(labelTables(html))));
   if (!noindex && fm.sitemap !== 'false') urls.push([urlPath, lastmod(name, body)]);
 }
 // Prospect previews: prospects/<slug>.json becomes buildboosters.com/preview/<slug> (their default style)

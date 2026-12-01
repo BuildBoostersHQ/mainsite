@@ -9,9 +9,10 @@ Static site for Build Boosters, deployed on Vercel straight from this repo.
   - `header.html` — logo, menu (Pricing, Trades, About, Blog, Contact), phone and the Make My Demo button
   - `footer.html` — footer links, mailing address and the mobile bottom bar
   - `head.html` — title, description, share image, favicon, verification tags
-  - `tracking.html` — Meta Pixel and Microsoft Clarity
+  - `tracking.html` — Google Analytics, Meta Pixel and Microsoft Clarity. The three libraries download on the visitor's first scroll, tap or key, or 3.5 seconds after the page loads, so they don't slow the first paint. Events fired before that are queued and sent once they load.
 - `assets/css/site.css` — all shared styles. `assets/js/site.js` — menu, forms, thank-you redirect.
 - `assets/js/demo.js` — demo site scripts (only on /demo pages). `assets/js/checkout.js` — the 90-day prepay upsell before checkout.
+- `assets/fonts/` — the site's fonts, served from our own domain (declared at the top of `site.css`). Titles in each page's front matter stay at 60 characters or fewer; the long headline goes in the H1.
 - `public/` — favicon files, copied to the site root.
 - `build.js` — stamps the partials into every page and writes `dist/`, plus `sitemap.xml`, `robots.txt` and a `404.html` that sends unknown addresses to the homepage. No dependencies.
 

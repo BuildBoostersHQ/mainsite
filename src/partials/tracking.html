@@ -1,5 +1,7 @@
 <!-- Google Analytics 4 (G-BXDSJM534S, owned by virtualvipermarketing@gmail.com) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-BXDSJM534S"></script>
+<!-- The three tracking libraries (Analytics, Meta Pixel, Clarity) are queued here and downloaded by the loader at the
+     bottom of this file on the visitor's first scroll, tap, key or mouse move, or 3.5 seconds after the page loads,
+     whichever is first. Every event below is queued until then, so nothing is lost and the page paints first. -->
 <script>
 window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}
 gtag('js',new Date());gtag('config','G-BXDSJM534S');
@@ -8,7 +10,7 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
 </script>
 <!-- Meta Pixel 2336762067164370 + conversion events -->
 <script>
-!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[]}(window,document);
 fbq('init','2336762067164370');fbq('track','PageView');
 (function(){
 var PLANS={'14AbJ19TSfwiaIacnS1wY07':['Essentials Monthly',147],'eVq8wP0jiese3fI9bG1wY05':['Essentials Quarterly',427],'bJe28r1nmgAm5nQew01wY06':['Essentials Yearly',1470],'fZu6oH3vufwi7vYafK1wY0a':['All In One Monthly',279],'8x25kD8PObg217A73y1wY09':['All In One Quarterly',829],'8x228r1nmck6g2u0Fa1wY08':['All In One Yearly',2790],'8x214ngigabY4jM5Zu1wY02':['Dominance Monthly',497],'28E8wP5DC6ZM03w9bG1wY03':['Dominance Quarterly',1425],'6oUbJ1fec97U3fI0Fa1wY04':['Dominance Yearly',4970]};
@@ -33,5 +35,19 @@ if(/^\/welcome\/?$/.test(location.pathname)&&ss('bbPlan')&&!ss('bbBought')){var 
 <noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=2336762067164370&ev=PageView&noscript=1"/></noscript>
 <!-- Microsoft Clarity (heatmaps + recordings) -->
 <script type="text/javascript">
-(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window, document, "clarity", "script", "zi97lr6dof");
+(function(c,a){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};})(window, "clarity");
+</script>
+<!-- Loader for the three libraries above -->
+<script>
+(function(){
+var SRC=['https://www.googletagmanager.com/gtag/js?id=G-BXDSJM534S','https://connect.facebook.net/en_US/fbevents.js','https://www.clarity.ms/tag/zi97lr6dof'];
+var EV=['pointerdown','touchstart','keydown','scroll','mousemove'],done=false;
+function load(){if(done)return;done=true;EV.forEach(function(e){removeEventListener(e,load,true)});
+ SRC.forEach(function(u){var s=document.createElement('script');s.async=true;s.src=u;document.head.appendChild(s)});}
+EV.forEach(function(e){addEventListener(e,load,{capture:true,passive:true})});
+function later(){setTimeout(load,3500)}
+if(document.readyState==='complete')later();else addEventListener('load',later);
+/* the page a buyer lands on after paying reports the purchase straight away */
+if(/^\/welcome\/?/.test(location.pathname))load();
+})();
 </script>
