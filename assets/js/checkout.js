@@ -6,7 +6,7 @@ var SETUP=297;
 var PLANS={
  '14AbJ19TSfwiaIacnS1wY07':['Essentials',147,427,'https://buy.stripe.com/eVq8wP0jiese3fI9bG1wY05'],
  'fZu6oH3vufwi7vYafK1wY0a':['All In One',279,829,'https://buy.stripe.com/8x25kD8PObg217A73y1wY09'],
- '8x214ngigabY4jM5Zu1wY02':['Dominance',497,1425,'https://buy.stripe.com/28E8wP5DC6ZM03w9bG1wY03']
+ '8x214ngigabY4jM5Zu1wY02':['Dominance',790,2265,'https://buy.stripe.com/28E8wP5DC6ZM03w9bG1wY03']
 };
 function money(n){return '$'+n.toLocaleString('en-US')}
 function find(href){for(var id in PLANS){if(href.indexOf(id)>=0)return PLANS[id]}return null}
