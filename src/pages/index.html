@@ -102,6 +102,20 @@ description: We help customers find you on Google, build you a website they can 
 .glance .gl span{color:var(--muted);font-size:16px}
 .glance .gl i{position:absolute;top:-12px;left:22px;background:var(--accent);color:var(--accent-ink);font:700 11px/1 var(--font);letter-spacing:.06em;text-transform:uppercase;padding:6px 10px;border-radius:999px;font-style:normal}
 @media (max-width:860px){#local .lg{grid-template-columns:1fr;gap:34px}.glance{grid-template-columns:1fr}}
+
+.lgv{display:grid;gap:18px}
+.mapc{margin:0;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;display:grid;gap:14px;box-shadow:0 30px 60px -40px rgba(0,0,0,.35)}
+.mapc svg{width:100%;height:auto;display:block}
+.mapc .pulse{transform-origin:200px 108px;animation:mp 2.4s ease-in-out infinite}
+@keyframes mp{0%,100%{transform:scale(.85);opacity:.12}50%{transform:scale(1.15);opacity:.28}}
+.pack{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.pack li{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--soft);font-size:14.5px}
+.pack li b{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#64748b;color:#fff;font-size:13px}
+.pack li em{font-style:normal;color:var(--muted);font-size:13px}
+.pack li.you{background:color-mix(in srgb,var(--accent) 16%,var(--card));border:1px solid var(--accent);font-weight:700}
+.pack li.you b{background:var(--accent);color:var(--accent-ink)}
+.mapc figcaption{font-size:13px;color:var(--muted);line-height:1.5}
+@media (prefers-reduced-motion:reduce){.mapc .pulse{animation:none}}
 </style>
 
 
@@ -211,7 +225,7 @@ description: We help customers find you on Google, build you a website they can 
 </div></div>
 <div>
 <span class="eyebrow">The system</span>
-<h2 class="h2">One loop that keeps going.</h2>
+<h2 class="h2">More reviews. More calls. More jobs.</h2>
 <p style="color:var(--muted);margin:16px 0 0;max-width:52ch">Each step feeds the next one. What you get depends on your plan, and you can see the details on our <a href="/pricing" style="text-decoration:underline">pricing page</a>.</p>
 <ol>
 <li><div><b>Get found</b><span>We help customers find your business on Google, Maps and AI search.</span></div></li>
@@ -273,15 +287,41 @@ description: We help customers find you on Google, build you a website they can 
 <p style="color:var(--muted);margin:0;max-width:50ch">Our system turns your work photos and reviews into posts for your business. It can even turn your photos into short videos. You do the work. We help people see it.</p>
 <a class="btn" href="/pricing" style="margin-top:22px">See the Dominance plan</a>
 </div>
+<div class="lgv">
+<figure class="mapc" aria-label="Example map of local search results. Not a real customer.">
+<div class="rpt-h"><b>Who shows up on Google Maps</b><span class="rpt-tag">Example only</span></div>
+<svg viewBox="0 0 400 230" role="img" aria-label="Example map with three pins near the center">
+<rect width="400" height="230" rx="14" fill="#e8eef3"/>
+<path d="M0 150 C80 120 140 190 230 150 S360 110 400 140" stroke="#fff" stroke-width="14" fill="none"/>
+<path d="M120 0 L170 230" stroke="#fff" stroke-width="10"/>
+<path d="M270 0 L250 230" stroke="#fff" stroke-width="10"/>
+<path d="M0 60 L400 80" stroke="#fff" stroke-width="8"/>
+<rect x="290" y="150" width="80" height="55" rx="10" fill="#d5e8d4"/>
+<rect x="20" y="95" width="70" height="45" rx="10" fill="#d5e8d4"/>
+<circle cx="200" cy="108" r="46" fill="var(--accent)" opacity=".18" class="pulse"/>
+<g font-family="inherit" font-weight="800" font-size="13" text-anchor="middle">
+<g transform="translate(95,55)"><path d="M0 0c-9-12-14-17-14-24a14 14 0 1 1 28 0c0 7-5 12-14 24z" fill="#64748b"/><text y="-17" fill="#fff">1</text></g>
+<g transform="translate(300,72)"><path d="M0 0c-9-12-14-17-14-24a14 14 0 1 1 28 0c0 7-5 12-14 24z" fill="#64748b"/><text y="-17" fill="#fff">2</text></g>
+<g transform="translate(200,130)"><path d="M0 0c-10-14-17-19-17-28a17 17 0 1 1 34 0c0 9-7 14-17 28z" fill="var(--accent)"/><text y="-21" fill="var(--accent-ink)" font-size="15">3</text></g>
+</g>
+</svg>
+<ol class="pack">
+<li><b>1</b><span>Another roofer</span><em>4.8 stars</em></li>
+<li><b>2</b><span>Another roofer</span><em>4.7 stars</em></li>
+<li class="you"><b>3</b><span>Your business</span><em>Your reviews help you climb</em></li>
+</ol>
+<figcaption>A made-up example. It shows why the top spots on Google Maps matter.</figcaption>
+</figure>
 <figure class="rpt" aria-label="Example Google Maps ranking report. Not a real customer.">
-<div class="rpt-h"><b>Google Maps ranking report</b><span class="rpt-tag">Example only</span></div>
+<div class="rpt-h"><b>Your monthly ranking report</b><span class="rpt-tag">Example only</span></div>
 <table><thead><tr><th>Search</th><th>Last month</th><th>This month</th></tr></thead><tbody>
 <tr><td>roofer near me</td><td>#9</td><td class="up">#6 &#x25B2;</td></tr>
 <tr><td>roof repair in Miami</td><td>#12</td><td class="up">#8 &#x25B2;</td></tr>
 <tr><td>roof leak repair</td><td>#5</td><td class="up">#3 &#x25B2;</td></tr>
 </tbody></table>
-<figcaption>This is a made-up example to show what your report looks like. It is not a real customer result. Local search takes time, and we don't promise any ranking.</figcaption>
+<figcaption>This is a made-up example of what your report looks like. It is not a real customer result. Local search takes time, and we don't promise any ranking.</figcaption>
 </figure>
+</div>
 </div></section>
 
 <section class="block" id="trades"><div class="wrap">
