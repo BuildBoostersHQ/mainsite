@@ -18,6 +18,21 @@
       "source": "/blog/:slug",
       "destination": "/:slug",
       "permanent": true
+    },
+    {
+      "source": "/about-1268",
+      "destination": "/about",
+      "permanent": true
+    },
+    {
+      "source": "/contact-us",
+      "destination": "/contact",
+      "permanent": true
+    },
+    {
+      "source": "/trades-we-serve",
+      "destination": "/#trades",
+      "permanent": true
     }
   ],
   "rewrites": [
