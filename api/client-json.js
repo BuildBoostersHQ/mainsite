@@ -4,6 +4,7 @@
 // GET /api/client-json?code=<code>           → { ok, client_json }
 // GET /api/client-json?code=<code>&download  → client.json file download
 const { sb, allowed, configured } = require('./_sb');
+const { sitePhotos } = require('./_google-photos');
 const { downloadLogo, sitePath, SITE_PATH } = require('./_logo');
 
 const TABLE = 'client_onboarding';
@@ -168,6 +169,13 @@ function buildClientJson(row, extras) {
   if (a.weekday_hours) hours.push(a.weekday_hours);
   if (a.weekends) hours.push(a.weekends);
 
+  // The client's own approved photos first, then Google profile photos to fill the gap (see sitePhotos).
+  // Each one is served by /api/photo, because the photo bucket is private.
+  const photos = row.id ? sitePhotos(row).map((p) => ({
+    src: `https://buildboosters.com/api/photo?c=${row.id}&n=${encodeURIComponent(p.name)}`,
+    alt: p.alt,
+  })) : [];
+
   const clientJson = {
     schemaVersion: 1,
     slug: slugify(a.business_name || 'client') + '-' + slugify(primaryCity || 'site'),
@@ -219,8 +227,8 @@ function buildClientJson(row, extras) {
     photos: {
       hero: '',
       about: '',
-      work: [],
-      gallery: [],
+      work: photos.slice(0, 8),
+      gallery: photos,
     },
 
     legal: {

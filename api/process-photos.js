@@ -72,10 +72,10 @@ async function analyzePhoto(imageBase64, services) {
   if (!key) return { alt: '', service_tag: '', suitable: true, reason: '', error: 'no_api_key' };
 
   var serviceList = services.length ? services.join(', ') : 'general contractor work';
-  var prompt = 'You are looking at a photo uploaded by a contractor for their business website gallery.\n\n'
+  var prompt = 'You are looking at a photo for a contractor\'s business website gallery. It was either uploaded by the contractor or taken from their Google business profile.\n\n'
     + 'Do three things:\n\n'
     + '1. Write a one-sentence alt text describing what the photo shows. Mention the type of work if visible. Keep it under 120 characters. No quotes.\n\n'
-    + '2. Decide if the photo is suitable for a contractor website gallery. Flag as unsuitable if it shows recognizable faces, license plates, house numbers, is very blurry or too dark, or is unrelated to contractor work.\n\n'
+    + '2. Decide if the photo is suitable for a contractor website gallery. Flag as unsuitable if it shows recognizable faces, license plates, house numbers, is very blurry or too dark, is a logo, an advert, a screenshot or a picture with text laid over it, or is unrelated to contractor work.\n\n'
     + '3. Tag it with the most relevant service from this list: ' + serviceList + '. If none fit, use "general".\n\n'
     + 'Reply with ONLY this JSON:\n{"alt": "...", "suitable": true, "reason": "", "service_tag": "..."}';
 
@@ -165,7 +165,9 @@ module.exports = async function handler(req, res) {
       results.push(result);
     }
 
-    var allPhotos = (client.processed_photos || []).concat(results.filter(function (r) { return !r.error; }));
+    // A Google photo is only ever shown after a real screening, so one whose screening did not run is
+    // left off the list and tried again next time.
+    var allPhotos = (client.processed_photos || []).concat(results.filter(function (r) { return !r.error && !(r.analysis_error && /^google-/.test(r.name)); }));
     await sb('client_onboarding?id=eq.' + client.id, {
       method: 'PATCH',
       body: JSON.stringify({ processed_photos: allPhotos }),

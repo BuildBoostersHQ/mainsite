@@ -13,6 +13,7 @@
 //
 // Needs BB_INTERNAL_SECRET, MJ_SUPABASE_URL and MJ_SUPABASE_KEY (the maddiejolie Supabase project).
 const { sb, allowed, configured } = require('./_sb');
+const { placeIdFromUrl } = require('./_google-photos');
 
 const CODE = /^[a-f0-9]{16,64}$/i;
 
@@ -65,6 +66,9 @@ module.exports = async function handler(req, res) {
     if (prospect.owner_name) prefill.preferred_name = prospect.owner_name.split(' ')[0];
     if (prospect.trade) prefill.trade = prospect.trade;
     if (prospect.google_place_url) prefill.google_place_url = prospect.google_place_url;
+    // The place id inside that link is what the Google photo pull needs.
+    const placeId = placeIdFromUrl(prospect.google_place_url);
+    if (placeId) prefill.place_id = placeId;
 
     // Build options (services and areas from the prospect's trade defaults)
     const options = {};
@@ -93,6 +97,7 @@ module.exports = async function handler(req, res) {
       linked: true,
       prospect: { name: prospect.name, trade: prospect.trade, city: prospect.city, rating: prospect.rating, reviews: prospect.review_count },
       prefilled: Object.keys(prefill),
+      place_id: merged_prefill.place_id || '',
     });
   } catch (e) {
     console.error('prospect-link', e.message);

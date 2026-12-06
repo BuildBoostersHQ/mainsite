@@ -23,10 +23,14 @@
 //   - once the site is built, a text asking them to bring their customer list to the launch call
 //   - once the site is built, the steps to point a domain they already own at it
 //
+// Each run also pulls the Google profile photos for up to five clients whose Google place is known and
+// whose photos were never pulled (see _google-photos.js).
+//
 // Run every hour by Vercel's scheduler (see vercel.json), which needs a paid Vercel plan. Internal only.
 const { sb, allowed, configured, isCron } = require('./_sb');
 const { sendAlert } = require('./alert');
 const { textClient, digits } = require('./_text');
+const { catchUpGooglePhotos } = require('./_google-photos');
 const { limitsFor, isWebsiteOnly, creditFor, setupDoneAt, noEin, soleDetailsDone } = require('./_plans');
 
 const TABLE = 'client_onboarding';
@@ -266,6 +270,9 @@ module.exports = async function handler(req, res) {
       try { await check(r, now, origin, out); }
       catch (e) { out.failed.push({ client: r.code.slice(0, 8), track: 'check', reason: e.message }); }
     }
+    // Catch-up: anyone whose Google place is known but whose Google profile photos were never pulled.
+    try { out.google_photos = await catchUpGooglePhotos(rows, { req }); }
+    catch (e) { out.google_photos = { failed: e.message }; }
     return res.status(200).json({ ok: true, checked: rows.length, ...out });
   } catch (e) {
     console.error('form-check', e.message);

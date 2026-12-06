@@ -66,6 +66,19 @@ When a client has to hand over a key (Housecall Pro, Jobber or other), they past
 
 `GET /api/launch` gives every client a `status_note` (one plain sentence on where they stand) and `needs_attention` (true when the note is something you have to act on, false when you are waiting on the client or on the carriers). It is worked out by `statusNote` in `api/launch.js` from the client's row, in this order: nothing saved on the setup page, setup page started and not sent, Google access, texting registration not submitted, texting registration rejected (with the saved reason), site build stopped or not started, their own domain not pointing at the site, waiting on texting approval, ready for the launch call, live. When more than one applies, the note is the first one you have to act on. No new columns and no SQL to run.
 
+## Google profile photos at signup
+
+So that a new site never goes out without real photos, the client's own Google profile photos are pulled as soon as their Google place is known: at payment (found by phone, or from a linked prospect record), when they pick their business on the setup page, and once an hour in `/api/form-check` for anyone that was missed. The site build checks one more time before it writes `client.json`. The work is in `api/_google-photos.js`, and `/api/google-photos` is the internal route that runs it.
+
+- Up to 10 photos are saved into the client's folder in the private `client-photos` bucket with names that start with `google-`, and `/api/process-photos` screens them like any other photo. Photos the business posted itself are ranked first, customer photos only fill the gap, and who posted each one is saved in the `google_photos` column.
+- The client's own photos always come first. Google photos only top the site up to 8 photos, so each approved photo from the client pushes one Google photo off, and at 8 of their own there are none left. The rule is applied each time `client.json` is written.
+- Google photos never change `photo_count` or `photos_last_at`, so the photo reminders and the "needs more photos" task keep asking for job photos.
+- It runs once per client and place (`google_photos_pulled_at`). With no `GOOGLE_PLACES_KEY` it skips with the reason `no_google_key`.
+- Photos reach a client's site through `/api/photo`, which only serves a photo that passed screening. A Google photo is never shown unless the screening really ran, so `ANTHROPIC_API_KEY` has to be set for them to appear.
+- Stock photos are never used. A client with no usable photos gets a site with no gallery.
+
+Run the latest `supabase/client_onboarding.sql` once to add the three `google_photos` columns. Until then the pull does nothing and nothing else is affected.
+
 ## Match Google reviews to customers
 
 So nobody who already left a review gets asked again.

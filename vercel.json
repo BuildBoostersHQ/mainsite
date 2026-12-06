@@ -82,6 +82,9 @@
     "api/process-photos.js": {
       "maxDuration": 300
     },
+    "api/google-photos.js": {
+      "maxDuration": 60
+    },
     "api/customer-list.js": {
       "maxDuration": 300
     },
