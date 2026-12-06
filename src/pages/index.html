@@ -1,7 +1,7 @@
 ---
 layout: site
-title: Build Boosters | Websites and Follow-Up Systems for Contractors
-description: Build Boosters builds websites and follow-up systems for contractors, with missed-call text back and automatic review requests, starting at $147 a month.
+title: Build Boosters | Get Found. Get Picked. Get Booked.
+description: We help customers find you on Google, build you a website they can trust and text them back when you're busy. Plans start at $147 a month.
 ---
 <style>
 .h-build .opt{font-weight:500;color:var(--muted);font-size:12px}
@@ -76,13 +76,46 @@ description: Build Boosters builds websites and follow-up systems for contractor
 .handsoff .wrap{display:grid;grid-template-columns:1fr 1.15fr;gap:48px;align-items:center;padding-block:56px}
 .handsoff .h2{color:#fff}
 .handsoff p{margin:12px 0 0;color:rgba(255,255,255,.8);max-width:46ch}
-.handsoff ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:14px;counter-reset:ho}
+.handsoff ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,1fr);gap:14px;counter-reset:ho}
 .handsoff li{counter-increment:ho;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:18px;display:grid;gap:6px;align-content:start}
 .handsoff li::before{content:counter(ho);font:800 26px/1 var(--cond);color:var(--accent)}
 .handsoff li b{font-size:16px}
 .handsoff li span{font-size:14px;color:rgba(255,255,255,.75);line-height:1.5}
 @media (max-width:860px){.handsoff .wrap{grid-template-columns:1fr;gap:28px;padding-block:48px}}
 @media (max-width:600px){.handsoff ol{grid-template-columns:1fr}}
+
+#local .lg{display:grid;grid-template-columns:1.1fr .9fr;gap:56px;align-items:center}
+.rpt{margin:0;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px;display:grid;gap:14px;box-shadow:0 30px 60px -40px rgba(0,0,0,.35)}
+.rpt-h{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.rpt-h b{font-size:17px}
+.rpt-tag{font:700 11px/1 var(--font);letter-spacing:.08em;text-transform:uppercase;background:var(--soft);border:1px solid var(--line);padding:6px 10px;border-radius:999px;color:var(--muted)}
+.rpt table{width:100%;border-collapse:collapse;font-size:15px}
+.rpt th,.rpt td{padding:11px 8px;border-bottom:1px solid var(--line);text-align:left}
+.rpt th{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.rpt td.up{font-weight:800;color:#166534}
+.rpt figcaption{font-size:13px;color:var(--muted);line-height:1.5}
+.glance{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.glance a.gl{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px;display:grid;gap:6px;color:inherit;text-decoration:none;position:relative}
+.glance a.gl.pick{border:2px solid var(--accent)}
+.glance .gl b{font:800 26px/1 var(--cond);text-transform:uppercase}
+.glance .gl em{font-style:normal;font-weight:800;font-size:22px}
+.glance .gl span{color:var(--muted);font-size:16px}
+.glance .gl i{position:absolute;top:-12px;left:22px;background:var(--accent);color:var(--accent-ink);font:700 11px/1 var(--font);letter-spacing:.06em;text-transform:uppercase;padding:6px 10px;border-radius:999px;font-style:normal}
+@media (max-width:860px){#local .lg{grid-template-columns:1fr;gap:34px}.glance{grid-template-columns:1fr}}
+
+.lgv{display:grid;gap:18px}
+.mapc{margin:0;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;display:grid;gap:14px;box-shadow:0 30px 60px -40px rgba(0,0,0,.35)}
+.mapc svg{width:100%;height:auto;display:block}
+.mapc .pulse{transform-origin:200px 108px;animation:mp 2.4s ease-in-out infinite}
+@keyframes mp{0%,100%{transform:scale(.85);opacity:.12}50%{transform:scale(1.15);opacity:.28}}
+.pack{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.pack li{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--soft);font-size:14.5px}
+.pack li b{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#64748b;color:#fff;font-size:13px}
+.pack li em{font-style:normal;color:var(--muted);font-size:13px}
+.pack li.you{background:color-mix(in srgb,var(--accent) 16%,var(--card));border:1px solid var(--accent);font-weight:700}
+.pack li.you b{background:var(--accent);color:var(--accent-ink)}
+.mapc figcaption{font-size:13px;color:var(--muted);line-height:1.5}
+@media (prefers-reduced-motion:reduce){.mapc .pulse{animation:none}}
 </style>
 
 
@@ -90,22 +123,22 @@ description: Build Boosters builds websites and follow-up systems for contractor
 <div class="hero-img"></div>
 <div class="wrap">
 <div>
-<div class="pill"><i>Free.</i> 10 seconds. No phone number.</div>
-<h1>Stop losing jobs to missed calls, bad websites, and forgotten follow-ups.</h1>
-<p class="lead">We build your website and automate your customer follow-up, so you can book more jobs without spending your evenings chasing leads.</p>
+<div class="pill"><i>Free.</i> Ready in 10 seconds. No phone number needed.</div>
+<h1>Get found. Get picked. Get more jobs.</h1>
+<p class="lead">We help customers find you on Google, build you a website they can trust, and text them back when you're busy. We set it all up. You do the jobs.</p>
 <div class="ctas">
-<a class="btn" href="#build" data-go>Build my free demo <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+<a class="btn" href="#build" data-go>Show Me My New Website <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
 <a class="btn line" href="#system">See how it works</a>
 </div>
 <div class="checks">
-<span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Built for local trades</span>
+<span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Made for local trades</span>
 <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>No long contracts</span>
-<span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>We set it up and run it</span>
+<span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>We set it up and keep it running</span>
 </div>
 </div>
 <form class="quote h-build" id="build" data-bb="1" novalidate>
 <h2>Build your demo site</h2>
-<p class="sub">Your preview opens right away, and you don't need to give us a phone number.</p>
+<p class="sub">Your preview opens right away. We don't ask for your phone number.</p>
 <label for="b-biz">Business name<input id="b-biz" placeholder="Ruiz Roofing" autocomplete="organization" maxlength="60"></label>
 <label for="b-trade">Your trade<select id="b-trade" required>
 <option value="" disabled selected>Pick your trade</option><option value="roofing">Roofing</option><option value="plumbing">Plumbing</option><option value="hvac">HVAC</option><option value="electrical">Electrical</option><option value="remodeling">Remodeling / General Contractor</option><option value="landscaping">Landscaping</option><option value="painting">Painting</option><option value="pressure">Pressure Washing</option><option value="handyman">Handyman</option><option value="handyman">Something else</option>
@@ -120,51 +153,53 @@ description: Build Boosters builds websites and follow-up systems for contractor
 </section>
 
 <div class="facts"><div class="wrap">
-<span><b>Website + automations in one plan</b></span>
-<span>Missed-call text-back</span>
-<span>Automated review requests</span>
-<span>No long-term contracts</span>
+<span><b>Your website and your texts in one plan</b></span>
+<span>Texts to missed calls</span>
+<span>Review requests after each job</span>
+<span>No contracts</span>
 </div></div>
 
 <section class="handsoff"><div class="wrap">
-<div><span class="eyebrow">The hands-off promise</span><h2 class="h2">You run the jobs. We run the system.</h2><p>We build your website, set up every automation, and keep it all running. Your part: approve your site once, then answer the leads.</p></div>
-<ol><li><b>We build it</b><span>Your site, your pages, your photos, done for you.</span></li><li><b>We set it up</b><span>Text-back, review requests and follow-up, connected and tested.</span></li><li><b>We keep it running</b><span>Changes, updates and fixes. Just text us.</span></li></ol>
+<div><span class="eyebrow">You can relax</span><h2 class="h2">You do the jobs. We do the rest.</h2><p>We build your website, set up your tools and keep them running. You don't have to learn a new marketing app. You just answer your customers.</p></div>
+<ol><li><b>We build it</b><span>Your site, your pages and your photos, all done for you.</span></li><li><b>We set it up</b><span>Your phone number, your texts and your review requests.</span></li><li><b>We keep it running</b><span>Need a change or a fix? Just text us.</span></li><li><b>You run the jobs</b><span>You do the work and we handle the rest.</span></li></ol>
 </div></section>
 <section class="block"><div class="wrap gap">
 <div class="lede">
 <span class="eyebrow">The problem</span>
-<h2 class="h2">Getting found is only half the battle.</h2>
-<p>A potential customer finds your business on Google. They read your reviews, visit your website, and decide whether they trust you enough to call. Then what happens next?</p>
+<h2 class="h2">The best contractor doesn't always get the job.</h2>
+<p>You've spent years getting good at what you do. But the customer on Google doesn't know that.</p>
+<p>They see another contractor with more reviews. They see his website. They call him, and he gets back to them. He gets the job.</p>
+<p>Not because he's better than you. Because he made it easier to pick him.</p>
 </div>
 <div>
 <div class="steps">
-<div class="step"><b>1</b><p>They find you on Google and like your reviews.</p></div>
-<div class="step miss"><b>2</b><p>They call while you're on a roof. You miss it.</p></div>
-<div class="step miss"><b>3</b><p>They send a quote request and never hear back.</p></div>
-<div class="step miss"><b>4</b><p>You finish the job, and they never leave a review.</p></div>
+<div class="step miss"><b>1</b><p>Customers find the competition instead.</p></div>
+<div class="step miss"><b>2</b><p>Customers don't trust your website.</p></div>
+<div class="step miss"><b>3</b><p>Customers call while you're busy.</p></div>
+<div class="step miss"><b>4</b><p>Customers ask for quotes and never hear back.</p></div>
 </div>
-<div class="money"><h3>Every gap is a mi<span>$$</span>ed opportunity</h3><p>Build Boosters fills those gaps, from the first Google search to your next 5-star review.</p></div>
+<div class="money"><h3>Every gap is a mi<span>$$</span>ed job</h3><p>Let's fix that.</p></div>
 </div>
 </div></section>
 
 <section class="cband" id="calc"><div class="wrap">
 <div>
-<span class="eyebrow">Lost-jobs calculator</span>
-<h2 class="h2">What are missed calls costing you?</h2>
+<span class="eyebrow">Lost jobs calculator</span>
+<h2 class="h2">What could missed calls cost you?</h2>
 <p class="lede">Move the sliders to match your business. It's rough math, but it's your math.</p>
 <div class="sl">
 <label><span>Missed calls per week <output id="o1">3</output></span><input type="range" id="r1" min="0" max="30" step="1" value="3"></label>
 <label><span>Average job value <output id="o2">$1,500</output></span><input type="range" id="r2" min="100" max="25000" step="100" value="1500"></label>
-<label><span>How many calls you turn into jobs <output id="o3">20%</output></span><input type="range" id="r3" min="5" max="80" step="5" value="20"></label>
+<label><span>How many calls turn into jobs <output id="o3">20%</output></span><input type="range" id="r3" min="5" max="80" step="5" value="20"></label>
 </div>
 </div>
 <div class="c-out">
-<p>You're leaving about</p>
+<p>You could be missing about</p>
 <b id="lost">$46,800</b>
-<p>a year on the table.</p>
-<small id="lostj">That's about 31 jobs a year that went to someone else.</small>
-<a class="btn" href="#build" data-go>Build my free demo <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-<span class="fine">Missed calls &#xd7; 52 weeks &#xd7; close rate &#xd7; job value.</span>
+<p>a year in jobs.</p>
+<small id="lostj">That's about 31 jobs a year that could go to someone else.</small>
+<a class="btn" href="#build" data-go>Show Me My New Website <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+<span class="fine">Missed calls &#xd7; 52 weeks &#xd7; close rate &#xd7; job value. This is revenue, not profit. All In One costs $279 a month.</span>
 </div>
 </div></section>
 
@@ -190,33 +225,30 @@ description: Build Boosters builds websites and follow-up systems for contractor
 </div></div>
 <div>
 <span class="eyebrow">The system</span>
-<h2 class="h2">One loop that keeps feeding itself.</h2>
-<p style="color:var(--muted);margin:16px 0 0;max-width:52ch">Each step hands the customer to the next one automatically. More reviews mean you show up higher and get chosen more, which brings in the next round of calls.</p>
+<h2 class="h2">More reviews. More calls. More jobs.</h2>
+<p style="color:var(--muted);margin:16px 0 0;max-width:52ch">Each step feeds the next one. What you get depends on your plan, and you can see the details on our <a href="/pricing" style="text-decoration:underline">pricing page</a>.</p>
 <ol>
-<li><div><b>Get found</b><span>Google search leads them to your business and your site.</span></div></li>
-<li><div><b>Get chosen</b><span>Your website and reviews give them a reason to reach out.</span></div></li>
-<li><div><b>Get booked</b><span>Instant follow-up turns the call, text or form into a job on the calendar.</span></div></li>
-<li><div><b>Get reviewed</b><span>A review request goes out after the job, and the cycle starts again.</span></div></li>
+<li><div><b>Get found</b><span>We help customers find your business on Google, Maps and AI search.</span></div></li>
+<li><div><b>Get picked</b><span>Your website, photos and reviews give customers a reason to choose you.</span></div></li>
+<li><div><b>Get booked</b><span>We text back missed calls and follow up with customers while you work.</span></div></li>
+<li><div><b>Get reviewed</b><span>We ask for reviews, reply to them and help turn them into more business.</span></div></li>
 </ol>
+<p style="margin:18px 0 0;font-weight:700">Then it starts again.</p>
 </div>
 </div></section>
 
 <section class="block" id="included"><div class="wrap">
 <div class="intro">
-<div><span class="eyebrow">What's included</span><h2 class="h2">Everything you need to turn more leads into jobs.</h2></div>
-<p>A professional website, plus the tools that capture, follow up with, and convert the customers who are already looking for your services. We set it all up for you.</p>
+<div><span class="eyebrow">What's included</span><h2 class="h2">Everything you need to turn more calls into jobs.</h2></div>
+<p>Pick the result you want. We do the work. What you get depends on your plan.</p>
 </div>
 <div class="menu">
-<div class="item"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></span><div><h3>Get Found</h3><p>A fast, mobile-friendly website and online presence built around your services and the towns you work in.</p><ul><li>Service pages</li><li>Service area pages</li><li>Google Business Profile</li></ul></div></div>
-<div class="item"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.5 6 .8-4.4 4.2 1.1 6L12 16.6 6.7 19.5l1.1-6L3.4 9.3l6-.8z"/></svg></span><div><h3>Build Trust</h3><p>Your reviews, project photos, credentials and proof of work, front and center where customers decide.</p><ul><li>Live review feed</li><li>Project gallery</li></ul></div></div>
-<div class="item"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H8l-4 4z"/></svg></span><div><h3>Capture Leads</h3><p>Easy ways to call, request a quote, or start a chat, so a visitor becomes a lead at 9pm on a Sunday too.</p><ul><li>Quote forms</li><li>Live chat</li><li>Click-to-call</li></ul></div></div>
-<div class="item"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6V20A17 17 0 0 1 4 3h4c0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/><path d="M15 3h6v5"/><path d="M21 3l-6 6"/></svg></span><div><h3>Never Miss a Lead</h3><p>Can't pick up? The customer gets a text back right away, and follow-up keeps the conversation going until they book.</p><ul><li>Missed-call text-back</li><li>Text &amp; email follow-up</li><li>One inbox</li></ul></div></div>
-<div class="item"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11v9H4v-9zM7 11l4-8c1.7 0 2.5 1.2 2.2 2.8L12.6 9H19a2 2 0 0 1 2 2.3l-1.2 6.8a2 2 0 0 1-2 1.9H7"/></svg></span><div><h3>Get More Reviews</h3><p>Automated review requests go out after each job, turning happy customers into new 5-star Google reviews.</p><ul><li>Review requests by text</li><li>Reminders</li></ul><button class="peek" type="button" data-peek>See what your customer gets &#x2192;</button></div></div>
-<div class="item"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 12h8M12 8v8"/></svg></span><div><h3>Put Your Reviews to Work</h3><p>Customer feedback turned into social posts that keep building your credibility without you lifting a finger.</p><ul><li>Review-to-social posts</li><li>Remarketing</li></ul></div></div>
+<div class="item"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></span><div><h3>Get found by more customers</h3><p>We make it easy for people near you to find you.</p><ul><li>Your Google listing</li><li>Town pages for the places you work</li></ul></div></div><div class="item"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.5 6 .8-4.4 4.2 1.1 6L12 16.6 6.7 19.5l1.1-6L3.4 9.3l6-.8z"/></svg></span><div><h3>Look like a business people can trust</h3><p>Customers can see your work, your reviews and how to reach you.</p><ul><li>Photos of your jobs</li><li>Your best reviews</li></ul></div></div><div class="item"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6V20A17 17 0 0 1 4 3h4c0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/><path d="M15 3h6v5"/><path d="M21 3l-6 6"/></svg></span><div><h3>Stop missing calls and quotes</h3><p>Busy on a roof? Your customer still hears back.</p><ul><li>A text to every missed call</li><li>Follow-up on quotes</li></ul></div></div><div class="item"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11v9H4v-9zM7 11l4-8c1.7 0 2.5 1.2 2.2 2.8L12.6 9H19a2 2 0 0 1 2 2.3l-1.2 6.8a2 2 0 0 1-2 1.9H7"/></svg></span><div><h3>Get more Google reviews</h3><p>Happy customers get a text asking for a review after the job.</p><ul><li>Review requests</li><li>Replies to your reviews</li></ul><button class="peek" type="button" data-peek>See what your customer gets &#x2192;</button></div></div><div class="item"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H8l-4 4z"/></svg></span><div><h3>Bring back past customers</h3><p>Old customers get a friendly text when it counts.</p><ul><li>Seasonal messages</li><li>Referral requests</li></ul></div></div><div class="item"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 12h8M12 8v8"/></svg></span><div><h3>Stay active online without doing the work</h3><p>Your photos and reviews become posts for your business.</p><ul><li>Google posts and photos</li><li>Posts for social media</li></ul></div></div>
 </div>
+<p class="more" style="margin-top:20px">Not every plan has every feature. <a href="/pricing" style="text-decoration:underline">See what each plan includes.</a></p>
 <div class="trycall">
 <span class="ring" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg></span>
-<div><span class="eyebrow">Try it on your own phone</span><h3>Call <a href="tel:+17869338832">(786) 933-8832</a> and hang up.</h3><p>Watch your phone. A few seconds later you'll get a text back, the same way your customers would hear from you.</p></div>
+<div><span class="eyebrow">Try it on your own phone</span><h3>Call us. Then hang up.</h3><p>Call <a href="tel:+17869338832" style="color:var(--accent);white-space:nowrap">(786) 933-8832</a> and hang up. Watch what happens next. That's how your customers could hear from you when you miss a call.</p></div>
 <a class="btn" href="tel:+17869338832">Call and hang up</a>
 </div>
 </div></section>
@@ -225,86 +257,151 @@ description: Build Boosters builds websites and follow-up systems for contractor
 <img src="https://files.leadconnectorhq.com/file/6af51a70421749dec7daf768/bb-client-mockup.webp" alt="A contractor website built by Build Boosters, shown on desktop, laptop, tablet and phone" loading="lazy">
 <div>
 <span class="eyebrow">Websites</span>
-<h2 class="h2">We build your website to convert.</h2>
-<p style="color:var(--muted);margin:16px 0 0;max-width:48ch">A professional site that gives customers the information, proof and easy next step they need to choose you over the next contractor on the list.</p>
+<h2 class="h2">We build a website that gets you calls.</h2>
+<p style="color:var(--muted);margin:16px 0 0;max-width:48ch">Your customer sees what you do, sees who trusts you and sees how to reach you. That helps them pick you over the next contractor on the list.</p>
 <ul class="ticks">
-<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Showcase your work</li>
-<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Display your 5-star reviews</li>
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Show off your work</li>
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Show your 5-star reviews</li>
 <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Make your services clear</li>
-<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Make it easy to call or request a quote</li>
-<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Capture leads 24/7</li>
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Make it easy to call or ask for a price</li>
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Catch customers all day and all night</li>
 </ul>
-<a class="btn" href="#build" data-go>Build my free demo</a>
+<a class="btn" href="#build" data-go>Show Me My New Website</a>
+</div>
+</div></section>
+
+<section class="block" id="local"><div class="wrap lg">
+<div>
+<span class="eyebrow">Local growth</span>
+<h2 class="h2">When someone searches for your trade, who shows up first?</h2>
+<p style="color:var(--muted);margin:16px 0 0;max-width:50ch">Every day, people near you search for someone who does your kind of work. Are they finding you or the other guy?</p>
+<p style="color:var(--muted);margin:12px 0 0;max-width:50ch">We help keep your Google listing up to date, share photos of your work, write posts and track where you show up. Each month, we'll show you how your rankings are moving.</p>
+<ul class="ticks">
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Google Maps and local search</li>
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Google posts and photos</li>
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Automatic social content</li>
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>AI search visibility</li>
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Monthly ranking reports</li>
+</ul>
+<h3 style="margin:26px 0 8px;font-size:20px">Your business stays active online. Even when you're busy.</h3>
+<p style="color:var(--muted);margin:0;max-width:50ch">Our system turns your work photos and reviews into posts for your business. It can even turn your photos into short videos. You do the work. We help people see it.</p>
+<a class="btn" href="/pricing" style="margin-top:22px">See the Dominance plan</a>
+</div>
+<div class="lgv">
+<figure class="mapc" aria-label="Example map of local search results. Not a real customer.">
+<div class="rpt-h"><b>Who shows up on Google Maps</b><span class="rpt-tag">Example only</span></div>
+<svg viewBox="0 0 400 230" role="img" aria-label="Example map with three pins near the center">
+<rect width="400" height="230" rx="14" fill="#e8eef3"/>
+<path d="M0 150 C80 120 140 190 230 150 S360 110 400 140" stroke="#fff" stroke-width="14" fill="none"/>
+<path d="M120 0 L170 230" stroke="#fff" stroke-width="10"/>
+<path d="M270 0 L250 230" stroke="#fff" stroke-width="10"/>
+<path d="M0 60 L400 80" stroke="#fff" stroke-width="8"/>
+<rect x="290" y="150" width="80" height="55" rx="10" fill="#d5e8d4"/>
+<rect x="20" y="95" width="70" height="45" rx="10" fill="#d5e8d4"/>
+<circle cx="200" cy="108" r="46" fill="var(--accent)" opacity=".18" class="pulse"/>
+<g font-family="inherit" font-weight="800" font-size="13" text-anchor="middle">
+<g transform="translate(95,55)"><path d="M0 0c-9-12-14-17-14-24a14 14 0 1 1 28 0c0 7-5 12-14 24z" fill="#64748b"/><text y="-17" fill="#fff">1</text></g>
+<g transform="translate(300,72)"><path d="M0 0c-9-12-14-17-14-24a14 14 0 1 1 28 0c0 7-5 12-14 24z" fill="#64748b"/><text y="-17" fill="#fff">2</text></g>
+<g transform="translate(200,130)"><path d="M0 0c-10-14-17-19-17-28a17 17 0 1 1 34 0c0 9-7 14-17 28z" fill="var(--accent)"/><text y="-21" fill="var(--accent-ink)" font-size="15">3</text></g>
+</g>
+</svg>
+<ol class="pack">
+<li><b>1</b><span>Another roofer</span><em>4.8 stars</em></li>
+<li><b>2</b><span>Another roofer</span><em>4.7 stars</em></li>
+<li class="you"><b>3</b><span>Your business</span><em>Your reviews help you climb</em></li>
+</ol>
+<figcaption>A made-up example. It shows why the top spots on Google Maps matter.</figcaption>
+</figure>
+<figure class="rpt" aria-label="Example Google Maps ranking report. Not a real customer.">
+<div class="rpt-h"><b>Your monthly ranking report</b><span class="rpt-tag">Example only</span></div>
+<table><thead><tr><th>Search</th><th>Last month</th><th>This month</th></tr></thead><tbody>
+<tr><td>roofer near me</td><td>#9</td><td class="up">#6 &#x25B2;</td></tr>
+<tr><td>roof repair in Miami</td><td>#12</td><td class="up">#8 &#x25B2;</td></tr>
+<tr><td>roof leak repair</td><td>#5</td><td class="up">#3 &#x25B2;</td></tr>
+</tbody></table>
+<figcaption>This is a made-up example of what your report looks like. It is not a real customer result. Local search takes time, and we don't promise any ranking.</figcaption>
+</figure>
 </div>
 </div></section>
 
 <section class="block" id="trades"><div class="wrap">
 <div class="intro">
-<div><span class="eyebrow">Who we help</span><h2 class="h2">Built for local contractors and home service pros.</h2></div>
-<p>Whether you're remodeling homes, handling repairs, or running an ongoing local service, the same problems show up: customers need to find you, trust you, reach you easily, and hear back before they call someone else.</p>
+<div><span class="eyebrow">Who we help</span><h2 class="h2">Made for local contractors and home service pros.</h2></div>
+<p>It does not matter if you remodel, fix things or keep yards neat. Your customer needs to find you, trust you, reach you and hear back before they call someone else.</p>
 </div>
 <div class="trades">
-<a class="trade" href="/websites-for-commercial-contractors"><img src="https://files.leadconnectorhq.com/file/6af51a6fa0f7dd9c0a8fd828/bb-t-remodeling.webp" alt="General contractor reviewing blueprints on a remodeling project" loading="lazy"><div><h3>General Contractors</h3><small>Bid follow-up and project photos that win bigger jobs.</small></div></a>
-<a class="trade" href="/websites-for-remodelers"><img src="https://files.leadconnectorhq.com/file/6af51a6fddcd97ce5ae49105/bb-t-remodel2.webp" alt="Kitchen remodeling contractor at work" loading="lazy"><div><h3>Remodeling</h3><small>Project galleries, trust, and estimate follow-up.</small></div></a>
-<a class="trade" href="/websites-for-roofers"><img src="https://files.leadconnectorhq.com/file/6af51a6f1dee4a7aa11b9b66/bb-t-roofing.webp" alt="Roofing contractor installing shingles" loading="lazy"><div><h3>Roofing</h3><small>Urgent leak calls and storm-related inquiries.</small></div></a>
-<a class="trade" href="/websites-for-plumbers"><img src="https://files.leadconnectorhq.com/file/6af51a70421749dec7daf732/bb-t-plumbing.webp" alt="Plumber repairing pipes under a sink" loading="lazy"><div><h3>Plumbing</h3><small>Missed emergency calls and after-hours contact.</small></div></a>
-<a class="trade" href="/websites-for-hvac-companies"><img src="https://files.leadconnectorhq.com/file/6af51a6fddcd97ce5ae49119/bb-t-hvac.webp" alt="HVAC technician servicing an air conditioning unit" loading="lazy"><div><h3>HVAC</h3><small>No-cool emergencies and seasonal tune-up reminders.</small></div></a>
-<a class="trade" href="/websites-for-electricians"><img src="https://files.leadconnectorhq.com/file/6af51a70fbdd54a827cff62a/bb-t-electrical.webp" alt="Electrician working on a residential electrical panel" loading="lazy"><div><h3>Electricians</h3><small>Same-day service calls and panel upgrade quotes.</small></div></a>
-<a class="trade" href="/websites-for-handymen"><img src="https://files.leadconnectorhq.com/file/6af51a70421749dec7daf740/bb-t-handyman.webp" alt="Handyman performing home repairs" loading="lazy"><div><h3>Handyman</h3><small>Quick small-job requests and repeat customers.</small></div></a>
-<a class="trade" href="/websites-for-landscapers"><img src="https://files.leadconnectorhq.com/file/6af51a6fddcd97ce5ae4911a/bb-t-landscaping.webp" alt="Landscaping crew maintaining a residential yard" loading="lazy"><div><h3>Landscaping</h3><small>Seasonal cleanups and recurring maintenance plans.</small></div></a>
-<a class="trade" href="/websites-for-painters"><img src="https://files.leadconnectorhq.com/file/6af51a6ffbdd54a827cff606/bb-t-painting.webp" alt="Painter applying exterior paint to a house" loading="lazy" style="object-position:center 20%"><div><h3>Painters</h3><small>Project photos and fast estimate follow-up.</small></div></a>
+<a class="trade" href="/websites-for-commercial-contractors"><img src="https://files.leadconnectorhq.com/file/6af51a6fa0f7dd9c0a8fd828/bb-t-remodeling.webp" alt="General contractor reviewing blueprints on a remodeling project" loading="lazy"><div><h3>General Contractors</h3><small>Follow up on bids and show photos that win bigger jobs.</small></div></a>
+<a class="trade" href="/websites-for-remodelers"><img src="https://files.leadconnectorhq.com/file/6af51a6fddcd97ce5ae49105/bb-t-remodel2.webp" alt="Kitchen remodeling contractor at work" loading="lazy"><div><h3>Remodeling</h3><small>Photos of your work and fast follow-up on estimates.</small></div></a>
+<a class="trade" href="/websites-for-roofers"><img src="https://files.leadconnectorhq.com/file/6af51a6f1dee4a7aa11b9b66/bb-t-roofing.webp" alt="Roofing contractor installing shingles" loading="lazy"><div><h3>Roofing</h3><small>Leak calls and storm calls get answered fast.</small></div></a>
+<a class="trade" href="/websites-for-plumbers"><img src="https://files.leadconnectorhq.com/file/6af51a70421749dec7daf732/bb-t-plumbing.webp" alt="Plumber repairing pipes under a sink" loading="lazy"><div><h3>Plumbing</h3><small>Never miss an emergency call at night.</small></div></a>
+<a class="trade" href="/websites-for-hvac-companies"><img src="https://files.leadconnectorhq.com/file/6af51a6fddcd97ce5ae49119/bb-t-hvac.webp" alt="HVAC technician servicing an air conditioning unit" loading="lazy"><div><h3>HVAC</h3><small>Hot-day emergencies and tune-up reminders.</small></div></a>
+<a class="trade" href="/websites-for-electricians"><img src="https://files.leadconnectorhq.com/file/6af51a70fbdd54a827cff62a/bb-t-electrical.webp" alt="Electrician working on a residential electrical panel" loading="lazy"><div><h3>Electricians</h3><small>Same-day calls and panel upgrade quotes.</small></div></a>
+<a class="trade" href="/websites-for-handymen"><img src="https://files.leadconnectorhq.com/file/6af51a70421749dec7daf740/bb-t-handyman.webp" alt="Handyman performing home repairs" loading="lazy"><div><h3>Handyman</h3><small>Small jobs come in fast and customers come back.</small></div></a>
+<a class="trade" href="/websites-for-landscapers"><img src="https://files.leadconnectorhq.com/file/6af51a6fddcd97ce5ae4911a/bb-t-landscaping.webp" alt="Landscaping crew maintaining a residential yard" loading="lazy"><div><h3>Landscaping</h3><small>Spring cleanups and yards you keep up all year.</small></div></a>
+<a class="trade" href="/websites-for-painters"><img src="https://files.leadconnectorhq.com/file/6af51a6ffbdd54a827cff606/bb-t-painting.webp" alt="Painter applying exterior paint to a house" loading="lazy" style="object-position:center 20%"><div><h3>Painters</h3><small>Photos of your work and fast follow-up on estimates.</small></div></a>
 </div>
-<p class="more"><b>Also:</b> home builders, commercial, decks &amp; patios, pool construction, siding, paving, hardscaping, windows &amp; doors, and <a href="/websites-for-pressure-washing" style="text-decoration:underline">pressure washing</a>. Don't see your trade? We can still help.</p>
+<p class="more"><b>Also:</b> home builders, commercial, decks &amp; patios, pool construction, siding, paving, hardscaping, windows &amp; doors, and <a href="/websites-for-pressure-washing" style="text-decoration:underline">pressure washing</a>. Don't see your trade? We can still help you.</p>
 
-<p class="more">Working in Florida? See what we build for contractors in <a href="/contractor-website-design-miami" style="text-decoration:underline">Miami</a>, <a href="/contractor-website-design-fort-lauderdale" style="text-decoration:underline">Fort Lauderdale</a>, <a href="/contractor-website-design-west-palm-beach" style="text-decoration:underline">West Palm Beach</a>, <a href="/contractor-website-design-naples" style="text-decoration:underline">Naples</a>, <a href="/contractor-website-design-sarasota" style="text-decoration:underline">Sarasota</a>, <a href="/contractor-website-design-tampa" style="text-decoration:underline">Tampa</a>, <a href="/contractor-website-design-orlando" style="text-decoration:underline">Orlando</a> and <a href="/contractor-website-design-jacksonville" style="text-decoration:underline">Jacksonville</a>, or read <a href="/blog" style="text-decoration:underline">our blog</a> for straight answers on getting more calls.</p>
+<p class="more">Work in Florida? See what we build for contractors in <a href="/contractor-website-design-miami" style="text-decoration:underline">Miami</a>, <a href="/contractor-website-design-fort-lauderdale" style="text-decoration:underline">Fort Lauderdale</a>, <a href="/contractor-website-design-west-palm-beach" style="text-decoration:underline">West Palm Beach</a>, <a href="/contractor-website-design-naples" style="text-decoration:underline">Naples</a>, <a href="/contractor-website-design-sarasota" style="text-decoration:underline">Sarasota</a>, <a href="/contractor-website-design-tampa" style="text-decoration:underline">Tampa</a>, <a href="/contractor-website-design-orlando" style="text-decoration:underline">Orlando</a> and <a href="/contractor-website-design-jacksonville" style="text-decoration:underline">Jacksonville</a>, or read <a href="/blog" style="text-decoration:underline">our blog</a> for plain answers on getting more calls.</p>
 </div></section>
 
 <section class="block" id="process"><div class="wrap">
-<div class="intro"><div><span class="eyebrow">How it works</span><h2 class="h2">From a quick call to a system that's live.</h2></div><p>The clock on your build starts once you've sent us your logo, a few photos of your work, your services and the towns you cover.</p></div>
+<div class="intro"><div><span class="eyebrow">How it works</span><h2 class="h2">From one short call to a system that works.</h2></div><p>We start the clock when you send us your logo, a few photos of your work, your services and the towns you cover.</p></div>
 <div class="howwe three">
-<div class="how"><h3>A 15-minute call</h3><p>We look at how calls come in for you today, show you your demo site, and help you pick the plan that makes sense, with no pressure either way.</p></div>
-<div class="how"><h3>We build it</h3><p>Your website is ready in 2 to 5 days and the full system in 7 to 10, including the auto-texts, review requests and the texting registration so your messages actually get delivered.</p></div>
-<div class="how"><h3>Your launch call</h3><p>We walk you through everything on a 45-minute call, so you know where every message shows up and how to reply from your phone.</p></div>
+<div class="how"><h3>A 15-minute call</h3><p>We look at how your calls come in today. We show you your demo site and help you pick a plan. There is no pressure.</p></div>
+<div class="how"><h3>We build it</h3><p>Your website is ready in 2 to 5 days. The whole system is ready in 7 to 10 days. That includes your texts, your review requests and the sign-up that lets your texts get through.</p></div>
+<div class="how"><h3>Your launch call</h3><p>We show you everything on a 45-minute call. You will know where each message shows up and how to answer from your phone.</p></div>
 </div>
 </div></section>
 <section class="block alt" id="about"><div class="wrap note-wrap">
 <div class="letter">
 <span class="eyebrow">Why Build Boosters</span>
-<h2 class="h2" style="margin-bottom:22px">No surprises, no contract, and nothing for you to figure out.</h2>
-<p>Build Boosters exists so contractors can spend less time chasing customers and more time doing the work they're great at. We set up the website, the follow-up and the reviews, then keep it all running for you.</p>
-<blockquote>"The only way to grow a business is to be able to constantly be working ON your business, not IN your business, and that's what we want to help you with here at Build Boosters."</blockquote>
+<h2 class="h2" style="margin-bottom:22px">Good contractors shouldn't lose jobs to bad marketing.</h2>
+<p>Small businesses should have the same tools as bigger companies. You shouldn't have to pay for a big agency or hire a team to run it all.</p>
+<p>You should be able to finish a job and come home without a long list of customers you still need to call.</p>
+<p>That's what Build Boosters helps you do.</p>
 <div class="sig"><span class="hand">Madeleine Jolie</span><small>Founder and CEO, Build Boosters</small></div>
 </div>
 <div class="values">
-<div class="val"><h3>Prices up front</h3><p>Plans start at $147 a month and the full system is $279, and both are on our <a href="/pricing" style="text-decoration:underline">pricing page</a>, so you know the number before you ever talk to us.</p></div>
-<div class="val"><h3>See it before you pay</h3><p>Type in your business name and you'll see a demo of your own website in seconds, before you spend a dime or book a call.</p></div>
-<div class="val"><h3>No contract</h3><p>Every plan is month to month, so you stay because it's working and you can cancel whenever you want.</p></div>
-<div class="val"><h3>You own your domain</h3><p>We buy your web address and register it for your business, and if you ever leave, we transfer it to you.</p></div>
-<div class="val"><h3>30-day refund</h3><p>If the All In One plan isn't right for your business in the first 30 days, we'll refund your payment in full.</p></div>
-<div class="val"><h3>One monthly bill</h3><p>Your website, hosting, texting and review requests all come from one place, so you're not juggling four tools and four invoices.</p></div>
+<div class="val"><h3>Prices up front</h3><p>Plans start at $147 a month. Every price is on our <a href="/pricing" style="text-decoration:underline">pricing page</a>, so you know the cost before you talk to us.</p></div>
+<div class="val"><h3>See it before you pay</h3><p>Type in your business name and you see a demo of your own website in seconds. You don't pay or book a call first.</p></div>
+<div class="val"><h3>No contract</h3><p>Every plan is month to month. You stay because it works, and you can cancel any time.</p></div>
+<div class="val"><h3>You own your domain</h3><p>We buy your web address in your business name. If you ever leave, we give it to you.</p></div>
+<div class="val"><h3>30-day refund</h3><p>If the All In One plan isn't right for you in the first 30 days, we give you all your money back.</p></div>
+<div class="val"><h3>One monthly bill</h3><p>Your website, hosting, texts and review requests come from one place. You pay one bill, not four.</p></div>
 </div>
 </div></section>
 
+<section class="block alt" id="plans"><div class="wrap">
+<div class="intro"><div><span class="eyebrow">Plans</span><h2 class="h2">Three plans. One simple choice.</h2></div><p>No contracts. Hosting is included. We set it all up for you.</p></div>
+<div class="glance">
+<a class="gl" href="/pricing"><b>Essentials</b><em>$147/month</em><span>Win the job.</span></a>
+<a class="gl pick" href="/pricing"><i>Recommended</i><b>All In One</b><em>$279/month</em><span>Win the next job, too.</span></a>
+<a class="gl" href="/pricing"><b>Dominance</b><em>$790/month</em><span>Get found by more customers.</span></a>
+</div>
+<p class="more" style="margin-top:20px">Monthly plans have a one-time $297 setup fee. Quarterly and yearly plans don't. <a href="/pricing" style="text-decoration:underline">See every plan and price.</a></p>
+</div></section>
+
 <section class="block" id="faq"><div class="wrap">
-<div class="intro"><div><span class="eyebrow">FAQ</span><h2 class="h2">Straight answers before you call.</h2></div><p>Have a question that isn't here? Call or text us at (786) 933-8832 and we'll get back to you the same day.</p></div>
-<div class="faqs"><div><h3>How much does it cost?</h3><p>The Essentials plan is $147 a month and covers your site, hosting, your domain name, a local business number, missed-call text-back and review requests. The All In One plan is $279 a month and adds a chat widget, a spam call blocker, review replies and a Google Business Profile cleanup. Monthly billing has a one-time $297 setup fee, and quarterly and yearly billing have none. Every plan is on our <a href='/pricing' style='text-decoration:underline'>pricing page</a>.</p></div><div><h3>Why is it so affordable?</h3><p>We build every site on the same proven setup and automate the work that agencies usually bill by the hour, so we don't need to charge thousands up front. Our prices are set so you can keep the system for years, not so we can make our money in the first month.</p></div><div><h3>Is there a contract?</h3><p>There isn't one. Every plan is month to month, and you can move up or down between plans whenever you want. Monthly billing has a one-time $297 setup fee, and quarterly and yearly billing have none. If you cancel, your plan runs to the end of the month you've paid for.</p></div><div><h3>What happens if I cancel?</h3><p>You let us know and your plan stops at the end of the month you've paid for. Your domain is registered for your business, so we transfer it to you, and you keep it.</p></div><div><h3>Is there a guarantee?</h3><p>If the All In One plan isn't right for your business in the first 30 days, we'll refund your payment in full.</p></div><div><h3>My work comes from word of mouth. Why do I need this?</h3><p>Word of mouth is the best kind of work, and a lot of those people still look you up before they call. When they search your name, a real website, recent reviews and a quick text back when you miss their call are what turn a referral into a booked job instead of a call to someone else.</p></div><div><h3>When will I start seeing results?</h3><p>Your website and the auto-texts start working the day you launch, so missed calls get a text back from day one. Showing up higher on Google takes longer, and nobody can honestly promise a ranking or a timeline, so we won't either.</p></div><div><h3>I've been burned by an agency before. Why is this different?</h3><p>You see your website before you pay, the prices are posted publicly, and there's no contract holding you in. If it isn't working for you, you can leave, and your domain comes with you.</p></div><div><h3>I already have a website. Can you work with it?</h3><p>We build you a new site on our system and point your existing web address at it, so your customers still find you at the same address.</p></div><div><h3>Will the auto-texts sound like a robot?</h3><p>They're written in your voice with your business name, and you can see and change every message before it goes live. When someone texts back, the conversation lands in your inbox so you can reply yourself.</p></div><div><h3>Can I keep my business phone number?</h3><p>You can keep it, since the missed-call auto-text and spam call blocking both work with the number your customers already know.</p></div><div><h3>Do I need to know anything technical?</h3><p>You don't. We set everything up and keep it running, and when you want a change, you text us and it's done within 72 hours.</p></div><div><h3>Do you work with my trade?</h3><p>We work with roofers, plumbers, HVAC companies, electricians, remodelers, landscapers, painters, pressure washing companies, handymen and general contractors. If your customers find you locally, the system fits your business.</p></div><div><h3>What timeframe can I expect for a new site?</h3><p>Your website is built in 2 to 5 days and the full system in 7 to 10, and the clock starts once you've sent us your logo, photos and business details.</p></div></div>
+<div class="intro"><div><span class="eyebrow">FAQ</span><h2 class="h2">Plain answers before you call.</h2></div><p>Got a question that isn't here? Call or text us at (786) 933-8832 and we'll answer the same day.</p></div>
+<div class="faqs"><div><h3>How much does it cost?</h3><p>Essentials is $147 a month. It helps you win the job with a great website, a text back to missed calls and review requests. All In One is $279 a month. It also follows up on quotes, brings back old customers, takes care of your reviews and asks for referrals. Dominance is $790 a month. It adds ongoing local marketing so more customers find you. If you pay monthly, there is a one-time $297 setup fee. If you pay every 3 months or once a year, there is no setup fee. You can see every plan on our <a href='/pricing' style='text-decoration:underline'>pricing page</a>.</p></div><div><h3>Why does it cost so little?</h3><p>We build every site the same tested way, and we use software for the work other agencies bill by the hour. So we don't need to charge you thousands up front. We want you to keep the system for years.</p></div><div><h3>Is there a contract?</h3><p>No. Every plan is month to month, and setup is included. You can move up or down to another plan any time.</p></div><div><h3>What happens if I cancel?</h3><p>Tell us and your plan ends when the month you paid for is over. Your web address is in your business name, so we give it to you and you keep it.</p></div><div><h3>Is there a guarantee?</h3><p>If the All In One plan isn't right for you in the first 30 days, we give you all your money back.</p></div><div><h3>My work comes from word of mouth. Why do I need this?</h3><p>Word of mouth is the best kind of work. Still, a lot of those people look you up before they call. When they search your name, they should see a real website and fresh reviews. If you miss their call, a quick text keeps the job from going to someone else.</p></div><div><h3>When will I start seeing results?</h3><p>Your website and your texts start working the day you launch, so missed calls get a text from day one. Moving up on Google takes longer. Nobody can honestly promise you a spot on Google, so we won't.</p></div><div><h3>I've been burned by an agency before. Why is this different?</h3><p>You see your website before you pay. Our prices are on the site for anyone to read. There is no contract. If it isn't working, you can leave and take your web address with you.</p></div><div><h3>I already have a website. Can you work with it?</h3><p>We build you a new site and point your web address at it. Your customers find you at the same address.</p></div><div><h3>Will the texts sound like a robot?</h3><p>No. They sound like you and use your business name. You can read and change every message before it goes out. When a customer texts back, it shows up in your inbox and you can answer it yourself.</p></div><div><h3>Can I keep my business phone number?</h3><p>Yes. The text to missed calls and the spam call blocker both work with the number your customers already know.</p></div><div><h3>Do I need to know anything technical?</h3><p>No. We set it all up and keep it running. If you want a change, text us and we do it within 72 hours.</p></div><div><h3>Do you work with my trade?</h3><p>We work with roofers, plumbers, HVAC companies, electricians, remodelers, landscapers, painters, pressure washers, handymen and general contractors. If your customers find you in your town, this fits your business.</p></div><div><h3>What timeframe can I expect for a new site?</h3><p>Your website takes 2 to 5 days and the whole system takes 7 to 10 days. We start the clock when you send your logo, your photos and your business details.</p></div></div>
 </div></section>
 
 <section class="block alt" id="contact"><div class="wrap contact">
 <div class="info">
 <span class="eyebrow">Let's talk</span>
-<h2 class="h2">Book a call to see how we can help.</h2>
-<p style="color:var(--muted);margin:14px 0 0;max-width:46ch">Fill out the form and we'll set up a quick call. Worst case, you walk away with a free demo of your new website.</p>
+<h2 class="h2">Book a call and see how we can help.</h2>
+<p style="color:var(--muted);margin:14px 0 0;max-width:46ch">Fill out the form and we'll set up a short call. At the very least, you get a free demo of your new website.</p>
 <dl>
-<dt>Our office (call or text)</dt><dd><span class="big">(786) 933-8832</span></dd>
-<dt>Who we serve</dt><dd>Contractors and home service businesses</dd>
+<dt>Call or text us</dt><dd><span class="big">(786) 933-8832</span></dd>
+<dt>Who we serve</dt><dd>Contractors and home service pros</dd>
 </dl>
 </div>
 <form class="quote" id="call">
 <h2>Schedule a call</h2>
 <label for="c-name">Your name<input id="c-name" name="full_name" placeholder="Danny Ruiz" autocomplete="off" required></label>
 <label for="c-phone">Mobile number<input type="tel" id="c-phone" name="phone" inputmode="tel" placeholder="(786) 555-0142" autocomplete="off" required></label>
-<label for="c-msg">What would you like help with?<textarea id="c-msg" name="message" placeholder="New website, more reviews, missed calls&#x2026;"></textarea></label>
+<label for="c-msg">What do you need help with?<textarea id="c-msg" name="message" placeholder="A new website, more reviews, missed calls&#x2026;"></textarea></label>
 <button class="btn" type="submit">Request a Call</button>
 <div class="note" id="c-note" hidden></div>
 <label class="bb-sms"><input type="checkbox" name="sms_consent" value="yes"><span>Optional: I agree to receive customer care text messages from Build Boosters about my inquiry, scheduled calls and appointments. Msg frequency varies. Msg &amp; data rates may apply. Reply STOP to opt out, HELP for help. Consent is not a condition of purchase.</span></label><label class="bb-sms"><input type="checkbox" name="sms_marketing_consent" value="yes"><span>Optional: I agree to receive marketing text messages from Build Boosters about our services and offers. Msg frequency varies. Msg &amp; data rates may apply. Reply STOP to opt out, HELP for help. Consent is not a condition of purchase.</span></label><small class="bb-sms-links"><a href="/privacy-policy">Privacy Policy</a> &middot; <a href="/terms">Terms &amp; Conditions</a></small>
@@ -338,7 +435,7 @@ const r1=$("#r1"),r2=$("#r2"),r3=$("#r3"),lost=$("#lost"),lj=$("#lostj");let sho
 const money=n=>"$"+Math.round(n).toLocaleString("en-US");
 function calc(){const c=+r1.value,v=+r2.value,p=+r3.value/100,target=c*52*p*v,jobs=Math.round(c*52*p);
 $("#o1").textContent=c;$("#o2").textContent=money(v);$("#o3").textContent=r3.value+"%";
-lj.textContent=jobs===0?"Nice. Keep it that way.":"That's about "+jobs+" job"+(jobs===1?"":"s")+" a year that went to someone else.";
+lj.textContent=jobs===0?"Nice. Keep it that way.":"That's about "+jobs+" job"+(jobs===1?"":"s")+" a year that could go to someone else.";
 cancelAnimationFrame(raf);const from=shown,t0=performance.now(),D=RM?0:550;
 const step=now=>{const k=D?Math.min(1,(now-t0)/D):1,e=1-Math.pow(1-k,3);shown=from+(target-from)*e;lost.textContent=money(Math.round(shown/100)*100);if(k<1)raf=requestAnimationFrame(step)};raf=requestAnimationFrame(step)}
 [r1,r2,r3].forEach(r=>r.addEventListener("input",calc));
