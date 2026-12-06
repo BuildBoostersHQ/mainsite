@@ -18,6 +18,21 @@
       "source": "/blog/:slug",
       "destination": "/:slug",
       "permanent": true
+    },
+    {
+      "source": "/about-1268",
+      "destination": "/about",
+      "permanent": true
+    },
+    {
+      "source": "/contact-us",
+      "destination": "/contact",
+      "permanent": true
+    },
+    {
+      "source": "/trades-we-serve",
+      "destination": "/#trades",
+      "permanent": true
     }
   ],
   "rewrites": [
@@ -82,6 +97,9 @@
     "api/process-photos.js": {
       "maxDuration": 300
     },
+    "api/google-photos.js": {
+      "maxDuration": 60
+    },
     "api/customer-list.js": {
       "maxDuration": 300
     },
@@ -102,6 +120,9 @@
     },
     "api/auto-build.js": {
       "maxDuration": 300
+    },
+    "api/client-logo.js": {
+      "maxDuration": 60
     }
   }
 }

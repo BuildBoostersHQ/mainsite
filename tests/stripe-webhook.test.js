@@ -207,7 +207,7 @@ function signEvent(event) {
     must('untagged $444 payment is Essentials, monthly', lastInsert.tier === 'essentials' && lastInsert.billing_cycle === 'monthly'); }
 
   for (const [cents, tier, cycle] of [[57600, 'all_in_one', 'monthly'], [82900, 'all_in_one', 'quarterly'], [279000, 'all_in_one', 'annual'],
-    [79400, 'dominance', 'monthly'], [142500, 'dominance', 'quarterly'], [497000, 'dominance', 'annual'], [42700, 'essentials', 'quarterly'], [147000, 'essentials', 'annual']]) {
+    [108700, 'dominance', 'monthly'], [226500, 'dominance', 'quarterly'], [790000, 'dominance', 'annual'], [42700, 'essentials', 'quarterly'], [147000, 'essentials', 'annual']]) {
     const r = tierFromAmount(cents);
     must(`$${cents / 100} -> ${tier}/${cycle}`, r.tier === tier && r.billing_cycle === cycle);
   }

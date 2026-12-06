@@ -37,51 +37,189 @@ function parse(file) {
 
 
 // Structured data (JSON-LD) added at build time, so every page gets it without hand-writing it.
-const ORG = { '@type': ['Organization', 'ProfessionalService'], '@id': SITE + '/#org', name: 'Build Boosters', url: SITE + '/', description: 'Build Boosters builds websites and follow-up systems for contractors and home service businesses, with missed-call text back and automatic review requests.', founder: { '@type': 'Person', name: 'Madeleine Jolie', url: SITE + '/madeleine-jolie', sameAs: ['https://www.linkedin.com/in/madeleinejolie/'] }, image: 'https://files.leadconnectorhq.com/file/6af6120de2f577d4a30a6670/bb-share-image.png', priceRange: '$147-$497 per month',
+// It all goes out as one @graph per page: the business, the person, the site, the page itself, and
+// whatever else that page earns (a service, an article, an FAQ, breadcrumbs). The nodes point at each
+// other with @id instead of repeating the whole business inside every node, which is what Google asks
+// for and what keeps the block small enough to read.
+const ORG_ID = SITE + '/#org';
+const SITE_ID = SITE + '/#website';
+const PERSON_ID = SITE + '/#madeleine';
+const SHARE_IMAGE = 'https://files.leadconnectorhq.com/file/6af6120de2f577d4a30a6670/bb-share-image.png';
+
+// Profiles that prove this is the same business everywhere it appears. Only live, confirmed URLs go
+// here, because a wrong or dead one is worse than a missing one. Add the Google Business Profile
+// share link and the YouTube channel to this list once each has been confirmed.
+const SAME_AS = [
+  'https://chromewebstore.google.com/detail/contractor-website-checke/aodlincjjmjjnbcgeedalofjbnhmefmp',
+  'https://github.com/BuildBoostersHQ',
+];
+
+// Kept in step with the service area set on the Google Business Profile, plus every city with its own page.
+const CITIES = ['Miami', 'Miami Beach', 'Coral Gables', 'Coconut Grove', 'Hialeah', 'Homestead', 'Key Largo',
+  'Fort Lauderdale', 'West Palm Beach', 'Palm Beach', 'Naples', 'Sarasota', 'Tampa', 'Orlando', 'Jacksonville'];
+const COUNTIES = ['Miami-Dade County', 'Broward County', 'Palm Beach County'];
+const AREA_SERVED = [
+  ...CITIES.map((c) => ({ '@type': 'City', name: c + ', FL' })),
+  ...COUNTIES.map((c) => ({ '@type': 'AdministrativeArea', name: c + ', FL' })),
+];
+
+const PLANS = [['Essentials', 147], ['All In One', 279], ['Dominance', 790]];
+
+// The same services listed on the Google Business Profile, so the two never drift apart.
+const SERVICES = ['Contractor Website Design', 'Website Design and Hosting', 'Local SEO for Contractors',
+  'Google Business Profile Optimization', 'Reputation Management', 'Missed Call Text Back',
+  'Automatic Review Requests', 'Blog Writing for Contractors', 'Website Maintenance'];
+
+const PERSON = { '@type': 'Person', '@id': PERSON_ID, name: 'Madeleine Jolie', url: SITE + '/madeleine-jolie',
+  jobTitle: 'Founder and CEO', worksFor: { '@id': ORG_ID }, sameAs: ['https://www.linkedin.com/in/madeleinejolie/'] };
+
+const ORG = { '@type': ['Organization', 'ProfessionalService'], '@id': ORG_ID, name: 'Build Boosters', url: SITE + '/',
+  slogan: 'Website Design & Marketing Systems For Contractors',
+  description: 'Build Boosters builds websites and follow-up systems for contractors and home service businesses, with missed-call text back and automatic review requests.',
+  founder: { '@id': PERSON_ID },
+  image: SHARE_IMAGE,
+  logo: { '@type': 'ImageObject', url: 'https://files.leadconnectorhq.com/file/6af6120d4a2360a4d7beffc8/bb-icon.png' },
+  priceRange: '$147-$790 per month',
+  telephone: '+1-786-933-8832',
   contactPoint: { '@type': 'ContactPoint', telephone: '+1-786-933-8832', contactType: 'customer service', areaServed: 'US', availableLanguage: 'English' },
-  sameAs: ['https://chromewebstore.google.com/detail/contractor-website-checke/aodlincjjmjjnbcgeedalofjbnhmefmp', 'https://github.com/BuildBoostersHQ'],
-  logo: 'https://files.leadconnectorhq.com/file/6af6120d4a2360a4d7beffc8/bb-icon.png', telephone: '+1-786-933-8832',
-  address: { '@type': 'PostalAddress', streetAddress: '82 NE 191st St, PMB 383218', addressLocality: 'Miami', addressRegion: 'FL', postalCode: '33179', addressCountry: 'US' } };
-const PLANS = [['Essentials', 147], ['All In One', 279], ['Dominance', 497]];
+  sameAs: SAME_AS,
+  address: { '@type': 'PostalAddress', streetAddress: '82 NE 191st St, PMB 383218', addressLocality: 'Miami', addressRegion: 'FL', postalCode: '33179', addressCountry: 'US' },
+  areaServed: AREA_SERVED,
+  openingHoursSpecification: [{ '@type': 'OpeningHoursSpecification',
+    dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], opens: '08:00', closes: '20:00' }],
+  hasOfferCatalog: { '@type': 'OfferCatalog', name: 'Websites and marketing systems for contractors',
+    itemListElement: SERVICES.map((s) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: s, provider: { '@id': ORG_ID } } })) },
+};
+
+const WEBSITE = { '@type': 'WebSite', '@id': SITE_ID, name: 'Build Boosters', url: SITE + '/',
+  publisher: { '@id': ORG_ID }, inLanguage: 'en-US' };
+
+const MONTH_NAMES = 'January February March April May June July August September October November December'.split(' ');
 const textOf = (h) => h.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&#x27;|&#39;/g, "'").replace(/&quot;/g, '"').replace(/\s+/g, ' ').trim();
-function schema(name, fm, body) {
-  const out = [];
-  if (name === 'about' || name === 'contact') out.push({ '@context': 'https://schema.org', ...ORG });
-  if (name === 'madeleine-jolie') out.push({ '@context': 'https://schema.org', '@type': 'Person', name: 'Madeleine Jolie', url: SITE + '/madeleine-jolie', jobTitle: 'Founder and CEO', sameAs: ['https://www.linkedin.com/in/madeleinejolie/'], worksFor: { '@id': SITE + '/#org', ...ORG } });
-  if (name === 'index') {
-    out.push({ '@context': 'https://schema.org', ...ORG });
-    out.push({ '@context': 'https://schema.org', '@type': 'WebSite', name: 'Build Boosters', url: SITE + '/', publisher: { '@id': SITE + '/#org' } });
+// "November 12, 2026" in the byline becomes 2026-11-12, which is the form Article data needs.
+function isoDate(s) {
+  const m = s && s.match(/([A-Z][a-z]+) (\d{1,2}), (\d{4})/);
+  if (!m) return '';
+  const mi = MONTH_NAMES.indexOf(m[1]);
+  return mi < 0 ? '' : `${m[3]}-${String(mi + 1).padStart(2, '0')}-${String(m[2]).padStart(2, '0')}`;
+}
+
+
+// Some pages write their own JSON-LD inline. Those blocks are lifted out here and folded into that
+// page's single @graph, so the page ends up with one block whose nodes all point at each other,
+// instead of several blocks that each repeat the business as a loose, unconnected copy of itself.
+function extractInline(body) {
+  const nodes = [];
+  const stripped = body.replace(/<script type="application\/ld\+json">([\s\S]*?)<\/script>\s*/g, (full, json) => {
+    try {
+      const o = JSON.parse(json);
+      delete o['@context'];
+      (Array.isArray(o['@graph']) ? o['@graph'] : [o]).forEach((n) => nodes.push(n));
+      return '';
+    } catch (e) { return full; }
+  });
+  return { nodes, body: stripped };
+}
+
+// Point an adopted node at the business and the person by @id, rather than letting it carry its own
+// half-filled copy of either, and give it an @id of its own so other nodes can reference it.
+function wire(node, pageUrl, pageId) {
+  const t = [].concat(node['@type']);
+  if (!node['@id']) node['@id'] = pageUrl + '#' + String(t[0]).toLowerCase();
+  if (t.some((x) => x === 'BlogPosting' || x === 'Article' || x === 'Blog')) {
+    node.author = { '@id': PERSON_ID };
+    node.publisher = { '@id': ORG_ID };
+    node.isPartOf = { '@id': pageId };
+    if (!node.inLanguage) node.inLanguage = 'en-US';
   }
-  if (name === 'pricing') {
-    out.push({ '@context': 'https://schema.org', '@type': 'Service', serviceType: 'Websites and marketing systems for contractors', provider: { '@id': SITE + '/#org', ...ORG },
-      offers: PLANS.map(([n, p]) => ({ '@type': 'Offer', name: n, price: String(p), priceCurrency: 'USD', url: SITE + '/pricing' })) });
+  if (t.includes('Service') || t.includes('WebApplication')) node.provider = { '@id': ORG_ID };
+  node.mainEntityOfPage = { '@id': pageId };
+  return node;
+}
+
+function schema(name, fm, body, urlPath, inline) {
+  // Client demo sites and private pages carry no Build Boosters data at all.
+  if ((fm.layout || 'site') === 'demo' || /noindex/.test(fm.robots || '')) return '';
+  const pageUrl = SITE + urlPath;
+  const pageId = pageUrl + '#webpage';
+  const pick = (re) => { const m = body.match(re); return m ? m[1].trim() : ''; };
+  const heroImage = pick(/--pimg:url\('([^']+)'\)/) || SHARE_IMAGE;
+  const adopted = (inline || []).map((n) => wire(n, pageUrl, pageId));
+  const already = new Set(adopted.flatMap((n) => [].concat(n["@type"])));
+  const nodes = [ORG, PERSON, WEBSITE];
+
+  const page = { '@type': 'WebPage', '@id': pageId, url: pageUrl, name: textOf(fm.title || 'Build Boosters'),
+    isPartOf: { '@id': SITE_ID }, about: { '@id': ORG_ID }, primaryImageOfPage: { '@type': 'ImageObject', url: heroImage }, inLanguage: 'en-US' };
+  if (fm.description) page.description = fm.description;
+  if (name === 'about' || name === 'contact' || name === 'index') page['@type'] = ['WebPage', name === 'contact' ? 'ContactPage' : name === 'about' ? 'AboutPage' : 'CollectionPage'];
+  nodes.push(page);
+
+  if (name === 'pricing' && !already.has('Service')) {
+    nodes.push({ '@type': 'Service', '@id': pageUrl + '#service', serviceType: 'Websites and marketing systems for contractors',
+      provider: { '@id': ORG_ID }, areaServed: AREA_SERVED, mainEntityOfPage: { '@id': pageId },
+      offers: PLANS.map(([n, p]) => ({ '@type': 'Offer', name: n, price: String(p), priceCurrency: 'USD',
+        availability: 'https://schema.org/InStock', url: SITE + '/pricing' })) });
   }
+
+  // One page per city we serve.
   const city = name.match(/^contractor-website-design-(.+)$/);
-  if (city) {
+  if (city && !already.has('Service')) {
     const c = city[1].split('-').map((w) => w[0].toUpperCase() + w.slice(1)).join(' ');
-    out.push({ '@context': 'https://schema.org', '@type': 'Service', serviceType: 'Contractor website design', name: `Contractor websites in ${c}`,
-      provider: { '@id': SITE + '/#org', ...ORG }, areaServed: { '@type': 'City', name: `${c}, FL` } });
+    nodes.push({ '@type': 'Service', '@id': pageUrl + '#service', serviceType: 'Contractor website design',
+      name: `Contractor websites in ${c}`, provider: { '@id': ORG_ID }, mainEntityOfPage: { '@id': pageId },
+      areaServed: { '@type': 'City', name: `${c}, FL` } });
   }
+
+  // One page per trade. These had no data of their own before.
+  const trade = name.match(/^websites-for-(.+)$/);
+  if (trade && !already.has('Service')) {
+    const label = textOf(pick(/<span class="crumb">([^<]+)<\/span>/)) || fm.title.replace(/\s*\|\s*Build Boosters\s*$/, '');
+    nodes.push({ '@type': 'Service', '@id': pageUrl + '#service', serviceType: 'Contractor website design and marketing',
+      name: label, description: fm.description || '', provider: { '@id': ORG_ID }, mainEntityOfPage: { '@id': pageId },
+      areaServed: AREA_SERVED, image: heroImage });
+  }
+
+  // Blog posts: the byline already carries the author and the dates, so the article data is read from it.
+  if (!already.has('BlogPosting') && /<span class="crumb"><a href="\/blog"/.test(body) && /class="bb-meta"/.test(body)) {
+    const meta = pick(/<div class="bb-meta">([\s\S]*?)<\/div>/);
+    const updated = isoDate((meta.match(/Updated ([A-Z][a-z]+ \d{1,2}, \d{4})/) || [])[1] || '');
+    const published = isoDate(meta.replace(/Updated [A-Z][a-z]+ \d{1,2}, \d{4}/, ''));
+    const article = { '@type': 'BlogPosting', '@id': pageUrl + '#article',
+      headline: textOf(pick(/<h1>([\s\S]*?)<\/h1>/)).slice(0, 110),
+      description: fm.description || '', image: heroImage, author: { '@id': PERSON_ID },
+      publisher: { '@id': ORG_ID }, mainEntityOfPage: { '@id': pageId }, isPartOf: { '@id': pageId }, inLanguage: 'en-US' };
+    if (published) article.datePublished = published;
+    if (updated || published) article.dateModified = updated || published;
+    const section = textOf(pick(/<span class="crumb"><a href="\/blog"[^>]*>Blog<\/a>\s*(?:&#xb7;|·)\s*([^<]*)</));
+    if (section) article.articleSection = section;
+    nodes.push(article);
+    page.datePublished = published || undefined;
+  }
+
   // Breadcrumbs: Home > Blog > Post, Home > Trades > Trade, Home > Areas > City, Home > Page.
-  if (name !== 'index' && fm.layout !== 'demo' && !/noindex/.test(fm.robots || '')) {
+  if (name !== 'index') {
     const label = (fm.title || name).replace(/\s*\|\s*Build Boosters\s*$/, '').trim();
-    const h1 = ((body.match(/<h1[^>]*>([\s\S]*?)<\/h1>/) || [])[1] || '').replace(/<[^>]+>/g, '').trim();
+    const h1 = textOf(pick(/<h1[^>]*>([\s\S]*?)<\/h1>/));
     const trail = [['Home', SITE + '/']];
     if (/^contractor-website-design-/.test(name)) trail.push(['Areas we serve', SITE + '/blog#areas']);
     else if (/^websites-for-/.test(name)) trail.push(['Trades', SITE + '/#trades']);
     else if (/<span class="crumb"><a href="\/blog"/.test(body)) trail.push(['Blog', SITE + '/blog']);
-    trail.push([label || h1, SITE + '/' + name]);
-    out.push({ '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+    trail.push([label || h1, pageUrl]);
+    nodes.push({ '@type': 'BreadcrumbList', '@id': pageUrl + '#breadcrumb',
       itemListElement: trail.map(([n, u], i) => ({ '@type': 'ListItem', position: i + 1, name: textOf(n), item: u })) });
+    page.breadcrumb = { '@id': pageUrl + '#breadcrumb' };
   }
+
   // FAQ blocks become FAQPage data, unless the page already has its own.
-  if (!/"@type":\s*"FAQPage"/.test(body)) {
+  if (!already.has('FAQPage')) {
     const f = body.match(/<div class="faqs">([\s\S]*?)<\/div>\s*<\/div>\s*<\/section>/);
     const qa = f ? [...f[1].matchAll(/<h3[^>]*>([\s\S]*?)<\/h3>\s*<p>([\s\S]*?)<\/p>/g)] : [];
-    if (qa.length) out.push({ '@context': 'https://schema.org', '@type': 'FAQPage',
-      mainEntity: qa.map((m) => ({ '@type': 'Question', name: textOf(m[1]), acceptedAnswer: { '@type': 'Answer', text: textOf(m[2]) } })) });
+    if (qa.length) nodes.push({ '@type': 'FAQPage', '@id': pageUrl + '#faq', mainEntity: qa.map((m) => ({
+      '@type': 'Question', name: textOf(m[1]), acceptedAnswer: { '@type': 'Answer', text: textOf(m[2]) } })) });
   }
-  return out.map((o) => `<script type="application/ld+json">${JSON.stringify(o)}</script>\n`).join('');
+
+  nodes.push(...adopted);
+  return `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': nodes })}</script>\n`;
 }
 
 // Each question in a FAQ block becomes a row the visitor taps to open. The pages keep their plain
@@ -94,6 +232,8 @@ function collapseFaqs(body) {
 function render(name, fm, body) {
   const urlPath = name === 'index' ? '/' : '/' + name;
   const layout = fm.layout || 'site';
+  const inlineLd = extractInline(body);
+  body = inlineLd.body;
   const usesCheckout = /buy\.stripe\.com\//.test(body) && !/^payment-links$/.test(name || '');
   let head = partial.head
     .replace(/{{title}}/g, esc(fm.title || 'Build Boosters'))
@@ -112,7 +252,7 @@ function render(name, fm, body) {
   const phoneForm = /type="tel"|name="phone"|\/widget\/(bookings?|form|survey)\b/i.test(body);
   const chat = layout !== 'demo' && fm.chat !== 'false' && !phoneForm;
   if (chat) html += CHAT;
-  html += schema(name, fm, body);
+  html += schema(name, fm, body, urlPath, inlineLd.nodes);
   // Pages that handle private client details (onboarding) set tracking: false, so no analytics, pixel or
   // session recording runs on them and their private links are never sent to those tools.
   const track = fm.tracking !== 'false';
