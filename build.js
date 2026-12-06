@@ -64,7 +64,7 @@ const AREA_SERVED = [
   ...COUNTIES.map((c) => ({ '@type': 'AdministrativeArea', name: c + ', FL' })),
 ];
 
-const PLANS = [['Essentials', 147], ['All In One', 279], ['Dominance', 790]];
+const PLANS = [['Essentials', 147], ['All In One', 279], ['Dominance', 497]];
 
 // The same services listed on the Google Business Profile, so the two never drift apart.
 const SERVICES = ['Contractor Website Design', 'Website Design and Hosting', 'Local SEO for Contractors',
@@ -80,7 +80,7 @@ const ORG = { '@type': ['Organization', 'ProfessionalService'], '@id': ORG_ID, n
   founder: { '@id': PERSON_ID },
   image: SHARE_IMAGE,
   logo: { '@type': 'ImageObject', url: 'https://files.leadconnectorhq.com/file/6af6120d4a2360a4d7beffc8/bb-icon.png' },
-  priceRange: '$147-$790 per month',
+  priceRange: '$147-$497 per month',
   telephone: '+1-786-933-8832',
   contactPoint: { '@type': 'ContactPoint', telephone: '+1-786-933-8832', contactType: 'customer service', areaServed: 'US', availableLanguage: 'English' },
   sameAs: SAME_AS,
