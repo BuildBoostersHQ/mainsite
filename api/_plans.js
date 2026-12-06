@@ -3,7 +3,7 @@
 // Plans (the tier saved on each client row):
 //   essentials   $147 a month, up to 4 services and 5 towns
 //   all_in_one   $279 a month, up to 8 services and 10 towns
-//   dominance    $790 a month, up to 12 services and 14 towns
+//   dominance    $497 a month, up to 12 services and 14 towns
 // Every one of them includes texting, so every one of them needs a texting registration.
 // 'website' is the old $79 website-only plan. It is asked for the same registration details as the
 // others, so a client on it can be moved to a texting plan without going back for them.
