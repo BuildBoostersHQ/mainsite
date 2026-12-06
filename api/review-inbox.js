@@ -30,12 +30,11 @@ const { textClient, digits } = require('./_text');
 const TABLE = 'review_replies';
 const CLIENTS = 'client_onboarding';
 const HOUR = 3600000;
-// SUNSET (2026-11-28). The AI-drafted review reply is switched off.
-// It was pinned to claude-sonnet-4-20250514, retired 15 June 2026, so every request returned
-// 404 and the catch below quietly served the canned reply. Rather than repoint it at a current
-// model, the drafting is sunset: writeDraft returns the canned reply directly and makes no API
-// call. To bring it back, set a current model id here and delete the early return in writeDraft.
-const MODEL = null;
+// The model that writes the reply a contractor can use for a low review. It was pinned to
+// claude-sonnet-4-20250514, which was retired on 15 June 2026, so drafting was switched off on
+// 2026-11-28 and every review got the canned reply. Turned back on 2026-11-29 with a current model.
+// If the call fails for any reason, the canned reply is still used.
+const MODEL = 'claude-sonnet-5-5';
 const UUID = /^[0-9a-f-]{36}$/i;
 const DRAFT_MAX = 220;
 const GOOGLE_REVIEWS = 'https://business.google.com/reviews';
@@ -108,7 +107,6 @@ async function writeDraft(review) {
   const key = String(process.env.ANTHROPIC_API_KEY || '').trim();
   const fallback = fallbackDraft(review.rating, review.reviewer, review.business, review.phone);
   if (!key) return fallback;
-  if (!MODEL) return fallback; // sunset: see the note by MODEL above
   try {
     const res = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',

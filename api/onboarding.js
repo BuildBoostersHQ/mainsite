@@ -203,6 +203,8 @@ module.exports = async function handler(req, res) {
       // First time only, so the 24 hour clock and "who asked first" stay honest.
       if (column && !row[column]) patch[column] = now;
       await supabase(`${TABLE}?id=eq.${row.id}`, { method: 'PATCH', body: JSON.stringify(patch) });
+      // They just picked their business on Google: start pulling its profile photos. Never holds up or fails the save.
+      if (changes.place_id && changes.place_id !== (row.answers || {}).place_id) await require('./_google-photos').kickGooglePhotos(req, code, 1500).catch(() => {});
 
       // On first submit: send a thank-you text with the personalized video (if set)
       if (body.action === 'submit' && !row.submitted_at) {

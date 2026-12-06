@@ -299,6 +299,7 @@ module.exports = async function handler(req, res) {
     // Try to link this client to their prospect record for prefill data.
     // Best-effort: if the prospect DB is not configured or not found, the form still works fine.
     let prospect_linked = false;
+    let google_place_known = false;
     if (process.env.BB_INTERNAL_SECRET) {
       try {
         const host = req.headers?.host || 'buildboosters.com';
@@ -310,6 +311,7 @@ module.exports = async function handler(req, res) {
         });
         const linkData = await linkRes.json().catch(() => ({}));
         prospect_linked = linkData.linked || false;
+        if (linkData.place_id) google_place_known = true;
       } catch (e) { console.error('[stripe-webhook] prospect link failed:', e.message); }
     }
 
@@ -329,13 +331,28 @@ module.exports = async function handler(req, res) {
           const merged = { ...found, ...prefill, business_name: business || found.business_name };
           await sb(`${TABLE}?code=eq.${code}`, { method: 'PATCH', body: JSON.stringify({ prefill: merged }) });
           google_prefilled = true;
+          if (merged.place_id) google_place_known = true;
         }
       } catch (e) {
         console.error('stripe-webhook: Google lookup failed:', e.message);
       }
     }
 
-    return res.status(200).json({ ok: true, code, tier, billing_cycle, prospect_linked, google_prefilled });
+    // Their Google place is known, so start pulling their Google profile photos. This only waits a
+    // moment and can never fail the payment: what is not done here is picked up by the hourly check.
+    let google_photos = 'no_place';
+    if (google_place_known) {
+      try {
+        const { kickGooglePhotos } = require('./_google-photos');
+        const kick = await kickGooglePhotos(req, code);
+        google_photos = kick.kicked ? (kick.finished ? 'pulled' : 'started') : kick.reason;
+      } catch (e) {
+        google_photos = 'failed';
+        console.error('stripe-webhook: Google photos not started:', e.message);
+      }
+    }
+
+    return res.status(200).json({ ok: true, code, tier, billing_cycle, prospect_linked, google_prefilled, google_photos });
   } catch (e) {
     console.error('stripe-webhook', e.message);
     return res.status(500).json({ error: 'server_error', reason: e.hint || 'unknown' });
