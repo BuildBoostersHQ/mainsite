@@ -159,6 +159,16 @@ sitemap: false
 <h2>Pick the look for your site</h2>
 <p class="ob-sub">These are six looks I have built for contractors. Tap "See it" to open a sample of each one, then pick your favorite.</p>
 <div class="ob-radios ob-styles" id="ob-styles" role="radiogroup" aria-label="Site look"></div>
+<div class="ob-one ob-logo-up">
+<label for="ob-logo-btn">Your logo <span class="ob-hint">(optional, PNG, JPG or WebP, up to 2 MB)</span></label>
+<input type="file" id="ob-logo-input" accept="image/png,image/jpeg,image/webp" hidden>
+<div class="ob-logo-have" id="ob-logo-have" hidden><img id="ob-logo-img" alt="Your logo"></div>
+<div class="ob-row">
+<button class="ob-btn ob-btn-line" type="button" id="ob-logo-btn">Add your logo</button>
+<button class="ob-link" type="button" id="ob-logo-remove" hidden>Remove my logo</button>
+</div>
+<p class="ob-note" id="ob-logo-status" role="status">Your logo goes at the top of your website. If you do not have one, skip this and your business name goes there instead.</p>
+</div>
 <div class="ob-one">
 <label for="ob-brand_color">Your own main color <span class="ob-hint">(optional, to match your logo or truck)</span></label>
 <div class="ob-row ob-color"><input type="color" id="ob-brand_color" value="#0b2440" aria-describedby="ob-color-note"><span class="ob-hint" id="ob-color-note">Leave this alone to use the colors of the look you picked.</span><button class="ob-link" type="button" id="ob-color-clear" hidden>Use the look's colors instead</button></div>

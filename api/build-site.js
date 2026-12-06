@@ -6,7 +6,7 @@
 //   1. Look up the client in Supabase
 //   2. Generate client.json from their onboarding answers
 //   3. Create the GitHub repo from the template
-//   4. Write client.json to the new repo
+//   4. Put the client's logo in the repo (when they added one) and write client.json
 //   5. Create a Vercel project for the repo
 //   6. Set environment variables on the Vercel project
 //   7. Create a deploy hook for the A2P approval trigger
@@ -20,6 +20,7 @@
 const { sb, allowed, configured } = require('./_sb');
 const { buildClientJson } = require('./client-json');
 const { checkDomains, registerDomain } = require('./domain');
+const { downloadLogo, putInRepo, cleanRepo } = require('./_logo');
 
 const cfAccount = () => (process.env.CLOUDFLARE_ACCOUNT_ID || '').trim();
 
@@ -146,6 +147,22 @@ module.exports = async function handler(req, res) {
       await new Promise((r) => setTimeout(r, 5000));
     }
 
+    // ---- Step 3b: Put the client's logo in the repo ----
+    // The logo they added on their setup page sits in private storage, so the file itself goes into
+    // the repo under public/client/ and brand.logo points at it. It goes in before client.json so the
+    // deploy that client.json starts already has the file. Every build and rebuild does this, so a
+    // logo added, changed or taken off since the last build is picked up. With no logo, or if this
+    // step fails, the header shows the trade emblem beside their name.
+    let staleLogos = [];
+    try {
+      const logo = await downloadLogo(clientId);
+      const placed = await putInRepo(fullRepo, logo, ghHeaders());
+      staleLogos = placed.stale;
+      if (placed.path) clientJson = buildClientJson(row, { logo: placed.path }).client_json;
+    } catch (e) {
+      console.error('build-site: logo step failed:', e.message);
+    }
+
     // ---- Step 4: Write client.json to the new repo ----
     // First check if client.json already exists (template ships a default one)
     let existingSha = null;
@@ -172,6 +189,8 @@ module.exports = async function handler(req, res) {
       const text = await writeRes.text();
       return res.status(500).json({ error: 'build_failed', step: 'write_client_json', reason: `GitHub ${writeRes.status}: ${text.slice(0, 200)}` });
     }
+    // Earlier logo files that client.json no longer points at.
+    await cleanRepo(fullRepo, staleLogos, ghHeaders());
 
     // ---- Step 5: Create a Vercel project ----
     let projectId;

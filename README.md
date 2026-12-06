@@ -42,6 +42,13 @@ Each client is one row. Put what you pulled from Google in `prefill`, the chips 
 
 Photos a client adds on the page are shrunk on their phone, then saved to the private `client-photos` storage bucket in a folder named with their row id. `photo_count` on their row says how many have arrived.
 
+A logo is optional and is added in the "Pick the look for your site" section. It can be a PNG, JPG or WebP file up to 2 MB (never an SVG), it is kept exactly as sent so a see-through PNG stays see-through, and the client can swap it or take it off. `/api/client-logo` saves it in the same private bucket at `{row id}/logo/logo.png` (or `.jpg`, `.webp`). That file is the only record of the logo, so there is no column and no SQL to run. Because the bucket is private, the file itself is carried to where it shows (`api/_logo.js`):
+
+- The website: `/api/build-site` commits it into the client's repo at `public/client/logo-<8 characters>.<type>` and sets `brand.logo` in `client.json` to `/client/logo-...`, on the first build and on every rebuild. If the site is already built when the client adds, changes or removes a logo, `/api/client-logo` does the same thing right away, changes nothing else in `client.json`, starts a deploy and texts Maddie.
+- The review cards: `/api/review-card` writes the picture into the printable page, so the cards still print with no internet.
+
+A plain `https` link saved by hand as `logo_url` in a client's answers is used in both places when they have not added a file. `GET /api/client-logo?code=<code>` returns the logo picture, or 404 when there is none.
+
 The EIN a client enters is saved in its own column (`ein_private`), is never sent back to the page, and is deleted by the database as soon as you fill in `a2p_registered_at` on their row. Filling in `a2p_registered_at` also switches the client's website from the thin compliance site to the full one: the database calls the Vercel deploy hook saved in `site_deploy_hook`, and the site's build asks `/api/onboarding?view=site&code=...` whether the registration is approved. The date gets filled in on its own: `tools/a2p-gmail-script.gs` runs in the Gmail inbox that receives HighLevel's A2P emails and posts them to `/api/a2p-inbox` twice a day, which reads the status, saves it to `a2p_events` and fills in the date on a campaign approval. `/api/launch` lists every client's stage for the dashboard. Both need `BB_INTERNAL_SECRET` in Vercel. Both onboarding pages set `tracking: false`, so no analytics, pixel or session recording runs on them.
 
 ## Secure key link
