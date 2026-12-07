@@ -1,5 +1,5 @@
 {
-  "_readme": "One file per prospect. Files starting with _ are skipped. Saved as prospects/<slug>.json, it builds buildboosters.com/preview/<slug> plus /preview/<slug>/classic, fresh, bold, freeze, edge and earthy. Every field except basics.biz, basics.trade and basics.city is optional; anything missing falls back to the trade template. Never invent reviews, years, licenses or owner names: leave the field out instead.",
+  "_readme": "One file per prospect. Files starting with _ are skipped. Saved as prospects/<slug>.json, it builds buildboosters.com/preview/<slug> plus /preview/<slug>/classic, fresh, bold, freeze, edge, earthy and anchor. Every field except basics.biz, basics.trade and basics.city is optional; anything missing falls back to the trade template. Never invent reviews, years, licenses or owner names: leave the field out instead.",
   "slug": "cool-breeze-ac",
   "style": "fresh",
   "basics": {

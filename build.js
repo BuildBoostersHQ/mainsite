@@ -418,7 +418,7 @@ for (const { name, fm, body } of pages) {
 }
 // Prospect previews: prospects/<slug>.json becomes buildboosters.com/preview/<slug> (their default style)
 // plus /preview/<slug>/<style> for each look. The data is baked into the page, so the links carry no parameters.
-const STYLE_PAGES = { classic: 'demo', fresh: 'demo-fresh', bold: 'demo-bold', freeze: 'demo-luxe', edge: 'demo-edge', earthy: 'demo-earthy' };
+const STYLE_PAGES = { classic: 'demo', fresh: 'demo-fresh', bold: 'demo-bold', freeze: 'demo-luxe', edge: 'demo-edge', earthy: 'demo-earthy', anchor: 'demo-anchor' };
 const PDIR = path.join(ROOT, 'prospects');
 const previews = fs.existsSync(PDIR) ? fs.readdirSync(PDIR).filter((f) => f.endsWith('.json') && !f.startsWith('_')) : [];
 for (const file of previews) {
