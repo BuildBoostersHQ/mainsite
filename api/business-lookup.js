@@ -9,9 +9,11 @@
 //   Checks that a texting registration address is a real street address and not a mailbox.
 //
 // No auth required (public form calls this). Rate-limited by keeping it simple.
-// Needs: GOOGLE_PLACES_KEY in Vercel.
+// Needs: OUTSCRAPER_API_KEY in Vercel for the business search. Google Maps is read through Outscraper
+// (see _outscraper.js), so there is no Google key. The address check needs no key at all: it asks the
+// US Census geocoder.
 
-const FIELDS = 'name,formatted_address,formatted_phone_number,opening_hours,website,reviews,photos,types,business_status,rating,user_ratings_total,place_id';
+const { outscraperKey, searchPlaces } = require('./_outscraper');
 
 function formatHours(periods, weekdayText) {
   if (!weekdayText || !weekdayText.length) return { weekday_hours: '', weekends: '' };
@@ -60,28 +62,6 @@ function extractCity(address) {
   return '';
 }
 
-async function textSearch(query, key) {
-  const url = `https://maps.googleapis.com/maps/api/place/textsearch/json?query=${encodeURIComponent(query)}&key=${key}`;
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`Google Places text search ${res.status}`);
-  const data = await res.json();
-  if (data.status !== 'OK' && data.status !== 'ZERO_RESULTS') {
-    throw new Error(`Google Places: ${data.status} ${data.error_message || ''}`);
-  }
-  return data.results || [];
-}
-
-async function placeDetails(placeId, key) {
-  const url = `https://maps.googleapis.com/maps/api/place/details/json?place_id=${encodeURIComponent(placeId)}&fields=${FIELDS}&key=${key}`;
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`Google Places details ${res.status}`);
-  const data = await res.json();
-  if (data.status !== 'OK') {
-    throw new Error(`Google Places details: ${data.status}`);
-  }
-  return data.result || {};
-}
-
 function cleanResult(place) {
   const hours = formatHours(
     place.opening_hours?.periods,
@@ -100,7 +80,7 @@ function cleanResult(place) {
     business_name: place.name || '',
     business_phone: cleanPhone(place.formatted_phone_number),
     address: place.formatted_address || '',
-    city: extractCity(place.formatted_address),
+    city: place.city_hint || extractCity(place.formatted_address),
     weekday_hours: hours.weekday_hours,
     weekends: hours.weekends,
     website: (place.website || '').replace(/^https?:\/\//, '').replace(/\/+$/, ''),
@@ -113,45 +93,48 @@ function cleanResult(place) {
 }
 
 // Finds one business by its phone number. Used when someone pays without a prospect record, so
-// their setup form still opens filled in. Returns null unless Google has exactly one match.
+// their setup form still opens filled in. Returns null unless exactly one business on Google Maps has
+// that number. Never throws: any trouble is a null, and the form is then filled in by hand.
+const digits10 = (s) => String(s || '').replace(/\D/g, '').replace(/^1(?=\d{10}$)/, '');
+
 async function lookupByPhone(phone) {
-  const key = (process.env.GOOGLE_PLACES_KEY || '').trim();
-  const d = String(phone || '').replace(/\D/g, '').replace(/^1(?=\d{10}$)/, '');
-  if (!key || d.length !== 10) return null;
-  const url = `https://maps.googleapis.com/maps/api/place/findplacefromtext/json?input=${encodeURIComponent('+1' + d)}&inputtype=phonenumber&fields=place_id&key=${key}`;
-  const res = await fetch(url);
-  if (!res.ok) return null;
-  const data = await res.json();
-  const found = data.candidates || [];
-  if (found.length !== 1) return null;
-  return cleanResult(await placeDetails(found[0].place_id, key));
+  const d = digits10(phone);
+  if (!outscraperKey() || d.length !== 10) return null;
+  try {
+    const places = await searchPlaces(`(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}`, 3);
+    // A search for a number can also return nearby businesses, so only count the ones that have it.
+    const mine = [];
+    for (const p of places) {
+      if (digits10(p.formatted_phone_number) === d && !mine.some((m) => m.place_id === p.place_id)) mine.push(p);
+    }
+    if (mine.length !== 1) return null;
+    return cleanResult(mine[0]);
+  } catch (e) {
+    console.error('business-lookup: phone lookup failed:', e.message);
+    return null;
+  }
 }
 
 // Checks that a texting registration address is a real street address. The carriers turn down P.O. boxes
-// and rented mailboxes, so those are refused before Google is even asked.
-// Returns { ok, formatted, checked, reason }. When Google cannot be asked, the address passes unchecked
-// so a client is never stuck on this step.
+// and rented mailboxes, so those are refused by pattern first. Then the US Census geocoder, which is
+// free and needs no key, is asked whether the street address exists.
+// Returns { ok, formatted, checked, reason }. When the geocoder is slow, down or has never heard of the
+// address (new streets are missing from it), the address passes unchecked so a client is never stuck on
+// this step.
 const MAILBOX = /\b(p\.?\s*o\.?\s*box|post\s+office\s+box|pmb|private\s+mail\s*box|mail\s*stop)\b/i;
-const REAL_PLACE = ['street_address', 'premise', 'subpremise', 'establishment', 'point_of_interest'];
 
 async function checkAddress(address) {
   const text = String(address || '').trim().slice(0, 300);
   if (text.length < 8 || !/\d/.test(text)) return { ok: false, reason: 'too_short' };
   if (MAILBOX.test(text)) return { ok: false, reason: 'mailbox' };
-  const key = (process.env.GOOGLE_PLACES_KEY || '').trim();
-  if (!key) return { ok: true, checked: false, formatted: text };
   try {
-    const url = `https://maps.googleapis.com/maps/api/place/findplacefromtext/json?input=${encodeURIComponent(text)}&inputtype=textquery&fields=formatted_address,types&key=${key}`;
-    const res = await fetch(url);
+    const url = 'https://geocoding.geo.census.gov/geocoder/locations/onelineaddress'
+      + `?address=${encodeURIComponent(text)}&benchmark=Public_AR_Current&format=json`;
+    const res = await fetch(url, { signal: AbortSignal.timeout(4000) });
     const data = res.ok ? await res.json() : null;
-    if (!data || (data.status !== 'OK' && data.status !== 'ZERO_RESULTS')) return { ok: true, checked: false, formatted: text };
-    const hit = (data.candidates || [])[0];
-    if (!hit) return { ok: false, reason: 'not_found' };
-    const types = hit.types || [];
-    if (types.includes('post_office') || types.includes('post_box')) return { ok: false, reason: 'mailbox' };
-    if (!types.some((t) => REAL_PLACE.includes(t))) return { ok: false, reason: 'not_specific' };
-    const formatted = String(hit.formatted_address || text).replace(/,\s*(USA|United States)$/i, '');
-    return { ok: true, checked: true, formatted };
+    const hit = data && data.result && Array.isArray(data.result.addressMatches) ? data.result.addressMatches[0] : null;
+    if (!hit || !hit.matchedAddress) return { ok: true, checked: false, formatted: text };
+    return { ok: true, checked: true, formatted: text, matched: String(hit.matchedAddress) };
   } catch (e) {
     return { ok: true, checked: false, formatted: text };
   }
@@ -170,53 +153,25 @@ module.exports = async function handler(req, res) {
     return res.status(200).json(await checkAddress(req.query.address));
   }
 
-  const key = (process.env.GOOGLE_PLACES_KEY || '').trim();
-  if (!key) {
+  if (!outscraperKey()) {
     return res.status(200).json({ found: false, results: [], reason: 'not_configured' });
   }
 
-  const q = String(req.query?.q || '').trim();
+  const q = String(req.query?.q || '').trim().slice(0, 150);
   if (!q || q.length < 3) {
     return res.status(400).json({ error: 'bad_request', reason: 'q must be at least 3 characters' });
   }
 
   try {
-    // Step 1: Text search to find matching businesses
-    const searchResults = await textSearch(q, key);
-    if (searchResults.length === 0) {
+    // One search returns everything the form needs: name, address, phone, hours, website, rating.
+    const places = await searchPlaces(q, 5);
+    if (places.length === 0) {
       return res.status(200).json({ found: false, results: [] });
     }
-
-    // Step 2: Get details for top 5 results
-    const top = searchResults.slice(0, 5);
-    const detailed = [];
-
-    for (const sr of top) {
-      try {
-        const details = await placeDetails(sr.place_id, key);
-        detailed.push(cleanResult(details));
-      } catch (e) {
-        // Fall back to the search result data if details fail
-        detailed.push({
-          business_name: sr.name || '',
-          business_phone: '',
-          address: sr.formatted_address || '',
-          city: extractCity(sr.formatted_address),
-          weekday_hours: '',
-          weekends: '',
-          website: '',
-          rating: sr.rating || 0,
-          review_count: sr.user_ratings_total || 0,
-          place_id: sr.place_id || '',
-          top_reviews: [],
-          business_status: sr.business_status || '',
-        });
-      }
-    }
-
-    return res.status(200).json({ found: true, results: detailed });
+    return res.status(200).json({ found: true, results: places.map(cleanResult) });
   } catch (e) {
     console.error('business-lookup', e.message);
+    // The form treats this like "not found" and lets the client type their details in.
     return res.status(500).json({ error: 'server_error', reason: e.message || 'unknown' });
   }
 };

@@ -10,9 +10,12 @@
 // Both take an optional s=<token>, the same value for one person's typing session, so Google bills
 // the whole lookup as one request.
 //
-// No auth (the public pages call this). Needs GOOGLE_PLACES_KEY in Vercel, the same key
-// /api/business-lookup uses. The mailbox-store check also needs the Address Validation API switched
-// on for that key in Google Cloud. Without it the lookup still works and that one check is skipped.
+// No auth (the public pages call this). Needs GOOGLE_PLACES_KEY in Vercel. That key is optional: the
+// business lookup and the photo pull use Outscraper now, not Google. Without the key this answers
+// { available: false } and the pages fall back to a typed address, which is checked for P.O. boxes and
+// rented mailboxes by pattern and against the US Census geocoder by /api/business-lookup?address=.
+// The mailbox-store check also needs the Address Validation API switched on for that key in Google
+// Cloud. Without it the lookup still works and that one check is skipped.
 
 const PO_BOX = /\b(p\.?\s*o\.?\s*b(ox)?\.?|post\s+office\s+box|pob)\s*#?\s*\d+/i;
 const isPoBox = (text) => PO_BOX.test(String(text || ''));

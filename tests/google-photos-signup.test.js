@@ -14,7 +14,7 @@ process.env.SUPABASE_URL = 'https://fake.supabase.co';
 process.env.SUPABASE_SERVICE_ROLE_KEY = 'sb_secret_testkey_1234567890123456';
 process.env.STRIPE_WEBHOOK_SECRET = whsec;
 process.env.BB_INTERNAL_SECRET = 'abcdefghijklmnopqrstuvwxyz123456';
-process.env.GOOGLE_PLACES_KEY = 'test-key';
+process.env.OUTSCRAPER_API_KEY = 'test-key';
 delete process.env.GHL_API_KEY;
 
 const json = (data, status = 200) => ({ ok: status < 400, status, json: async () => data, text: async () => JSON.stringify(data) });
@@ -33,8 +33,7 @@ function world(mode = {}) {
       return json({ ok: true, stored: 6 });
     }
     if (url.includes('/api/prospect-link')) return json(mode.prospect ? { ok: true, linked: true, place_id: mode.prospect } : { ok: true, linked: false });
-    if (url.includes('/place/findplacefromtext/')) return json({ candidates: mode.noMatch ? [] : [{ place_id: PLACE }] });
-    if (url.includes('/place/details/')) return json({ status: 'OK', result: { name: 'Smith Plumbing', place_id: PLACE, formatted_address: '1 Main St, Miami, FL 33101, USA' } });
+    if (url.includes('/maps/search-v3')) return json({ data: [mode.noMatch ? [] : [{ place_id: PLACE, name: 'Smith Plumbing', phone: '(305) 555-0199', full_address: '1 Main St, Miami, FL 33101, USA', city: 'Miami' }]] });
     if (url.includes('/rest/v1/client_onboarding')) {
       if (method === 'POST') { seen.inserted = JSON.parse(o.body); return json([seen.inserted], 201); }
       if (method === 'PATCH') { seen.patches.push(JSON.parse(o.body)); return json([]); }
@@ -84,11 +83,11 @@ const makeRes = () => { const r = { code: null, data: null }; r.setHeader = () =
   const took = Date.now() - t0;
   ok(`a slow pull is left behind after a moment (${took} ms)`, res.code === 200 && res.data.google_photos === 'started' && took < 4000);
 
-  delete process.env.GOOGLE_PLACES_KEY;
+  delete process.env.OUTSCRAPER_API_KEY;
   seen = world({ prospect: PLACE }); res = makeRes();
   await webhook(pay('f@example.com'), res);
-  ok('no Google key: skipped with the reason, payment fine', res.code === 200 && seen.kicks.length === 0 && res.data.google_photos === 'no_google_key');
-  process.env.GOOGLE_PLACES_KEY = 'test-key';
+  ok('no Google key: skipped with the reason, payment fine', res.code === 200 && seen.kicks.length === 0 && res.data.google_photos === 'no_outscraper_key');
+  process.env.OUTSCRAPER_API_KEY = 'test-key';
 
   console.log('a linked prospect record:');
   {

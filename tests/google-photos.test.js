@@ -14,6 +14,7 @@ const ok = (name, cond) => { console.log(`  ${cond ? 'PASS' : 'FAIL'}  ${name}`)
 const realFetch = global.fetch;
 const JPEG = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3, 4]);
 const attr = (name) => [`<a href="https://maps.google.com/maps/contrib/1">${name}</a>`];
+const photoUrl = (id) => `https://lh3.googleusercontent.com/p/${id}`;
 const ID = '11111111-2222-3333-4444-555555555555';
 
 // A stand-in for Supabase and Google. `db` is the one client row.
@@ -23,9 +24,20 @@ function world(db, placePhotos, opts = {}) {
   global.fetch = async (url, o = {}) => {
     url = String(url);
     const method = (o.method || 'GET').toUpperCase();
-    if (url.includes('/place/details/')) { calls.details++; if (opts.googleDown) return json({}, 500); return json({ status: 'OK', result: { name: opts.placeName || 'Smith Plumbing', place_id: opts.phoneMatch || '', photos: placePhotos } }); }
-    if (url.includes('/place/findplacefromtext/')) { calls.lookups++; return json({ candidates: opts.phoneMatch ? [{ place_id: opts.phoneMatch }] : [] }); }
-    if (url.includes('/place/photo')) { calls.photo++; const bad = /photo_reference=bad/.test(url); return { ok: true, status: 200, arrayBuffer: async () => (bad ? Buffer.from('<html>') : JPEG) }; }
+    // Outscraper photo links: the whole list, or (with tag=by+owner) only the business's own photos.
+    if (url.includes('/maps/photos-v3')) {
+      calls.details++;
+      if (opts.googleDown) return json({}, 500);
+      if (opts.gone) return json({ data: [[]] });
+      const ownerOnly = /tag=by\+owner/.test(url);
+      if (ownerOnly && opts.ownerCallFails) return json({}, 500);
+      const list = placePhotos.filter((p) => !ownerOnly || p.owner);
+      return json({ data: [[{ name: opts.placeName || 'Smith Plumbing', place_id: 'x', photos_data: list.map((p) => ({ photo_id: p.id, photo_url: p.id + '-small', photo_url_big: p.url || photoUrl(p.id) })) }]] });
+    }
+    // Outscraper search, used for the phone lookup.
+    if (url.includes('/maps/search-v3')) { calls.lookups++; return json({ data: [opts.phoneMatch ? [{ place_id: opts.phoneMatch, name: 'Smith Plumbing', phone: '(305) 555-0199' }] : []] }); }
+    // The photo itself, from Google's image host.
+    if (url.includes('googleusercontent.com')) { calls.photo++; const bad = /\/p\/bad/.test(url); return { ok: true, status: 200, arrayBuffer: async () => (bad ? Buffer.from('<html>') : JPEG) }; }
     if (url.includes('/storage/v1/object/')) {
       const path = url.split('/client-photos/')[1];
       if (method === 'DELETE') { calls.deleted.push(path); return json({}); }
@@ -55,7 +67,10 @@ function world(db, placePhotos, opts = {}) {
 }
 
 const fresh = (extra = {}) => ({ id: ID, code: 'abcdef1234567890', prefill: { business_name: 'Smith Plumbing LLC', place_id: 'ChIJplace000000000000001' }, answers: {}, photo_count: 0, ...extra });
-const PLACE = [
+// What Outscraper returns for a place: a list of photos, some of them the business's own.
+const PLACE = [{ id: 'cust1' }, { id: 'own1', owner: true }, { id: 'cust2' }, { id: 'own2', owner: true }];
+// The same kind of list in the shape rankPhotos reads (used for the ranking rules on their own).
+const RANK_INPUT = [
   { photo_reference: 'cust1', width: 1600, height: 1200, html_attributions: attr('Jane Doe') },
   { photo_reference: 'own1', width: 1600, height: 1200, html_attributions: attr('Smith Plumbing') },
   { photo_reference: 'tiny', width: 300, height: 200, html_attributions: attr('Smith Plumbing') },
@@ -70,32 +85,33 @@ const PLACE = [
   delete process.env.ANTHROPIC_API_KEY;
 
   console.log('ranking:');
-  const ranked = gp.rankPhotos(PLACE, ['Smith Plumbing LLC']);
+  const ranked = gp.rankPhotos(RANK_INPUT, ['Smith Plumbing LLC']);
   ok('photos the business posted come first', ranked.map((p) => p.reference).join() === 'own1,own2,cust1,cust2');
   ok('the uploader is recorded, with the HTML taken off', ranked[0].attribution === 'Smith Plumbing' && ranked[3].attribution === 'Bob & Sue');
   ok('a photo too small for a website is left out', !ranked.some((p) => p.reference === 'tiny'));
   ok('never more than 10', gp.rankPhotos(Array.from({ length: 25 }, (_, i) => ({ photo_reference: `r${i}`, width: 1600, html_attributions: attr('X') })), ['Smith']).length === 10);
   ok('a customer with a similar short name is not the business', !gp.postedByBusiness('Smith', ['Smith Plumbing']) && gp.postedByBusiness('Smith Plumbing Inc.', ['Smith Plumbing LLC']));
+  ok('a photo Outscraper marks as the business\'s own is ranked first without any attribution', gp.rankPhotos([{ photo_reference: 'a' }, { photo_reference: 'b', by_owner: true }], ['Smith']).map((p) => p.reference).join() === 'b,a');
   ok('place id is read out of a Maps link', gp.placeIdFromUrl('https://www.google.com/maps/place/?q=place_id:ChIJN1t_tDeuEmsRUsoyG83frY4') === 'ChIJN1t_tDeuEmsRUsoyG83frY4'
     && gp.placeIdFromUrl('https://www.google.com/maps/search/?api=1&query=x&query_place_id=ChIJN1t_tDeuEmsRUsoyG83frY4') === 'ChIJN1t_tDeuEmsRUsoyG83frY4'
     && gp.placeIdFromUrl('https://maps.google.com/?cid=123') === '');
 
   console.log('no key:');
-  delete process.env.GOOGLE_PLACES_KEY;
+  delete process.env.OUTSCRAPER_API_KEY;
   let db = fresh(); let calls = world(db, PLACE);
   let r = await gp.pullGooglePhotos(db);
-  ok('skips quietly with a clear reason', r.ok === false && r.skipped && r.reason === 'no_google_key' && calls.details === 0 && calls.patches.length === 0);
-  ok('the kick skips too, without calling anything', (await gp.kickGooglePhotos({ headers: {} }, db.code)).reason === 'no_google_key' && calls.kicked.length === 0);
-  ok('the hourly catch-up skips too', (await gp.catchUpGooglePhotos([db])).skipped === 'no_google_key');
+  ok('skips quietly with a clear reason', r.ok === false && r.skipped && r.reason === 'no_outscraper_key' && calls.details === 0 && calls.patches.length === 0);
+  ok('the kick skips too, without calling anything', (await gp.kickGooglePhotos({ headers: {} }, db.code)).reason === 'no_outscraper_key' && calls.kicked.length === 0);
+  ok('the hourly catch-up skips too', (await gp.catchUpGooglePhotos([db])).skipped === 'no_outscraper_key');
 
   console.log('the pull:');
-  process.env.GOOGLE_PLACES_KEY = 'test-key';
+  process.env.OUTSCRAPER_API_KEY = 'test-key';
   db = fresh({ photo_count: 2, photos_last_at: '2026-11-01T00:00:00Z' }); calls = world(db, PLACE);
   r = await gp.pullGooglePhotos(db);
   ok('stores the four usable photos', r.ok && r.stored === 4 && calls.stored.length === 4);
   ok('in the client\'s own folder, named google-', calls.stored.every((s) => s.path.startsWith(`${ID}/google-`) && /\.jpg$/.test(s.path) && !s.path.includes('processed')));
   ok('a second try writes over the same names', calls.stored.every((s) => s.upsert === 'true'));
-  ok('the attribution is saved with each photo, business first', db.google_photos.photos.map((p) => p.attribution).join('|') === 'Smith Plumbing|Smith Plumbing, LLC|Jane Doe|Bob & Sue'
+  ok('who posted each photo is saved as owner or not, business first', db.google_photos.photos.map((p) => p.by_owner).join() === 'true,true,false,false'
     && db.google_photos.from_business === 2 && db.google_photos.from_customers === 2);
   ok('marked as pulled', !!db.google_photos_pulled_at && db.google_photos_started_at === null && db.google_photos.place_id === 'ChIJplace000000000000001');
   ok('photo_count and photos_last_at are never touched', db.photo_count === 2 && db.photos_last_at === '2026-11-01T00:00:00Z'
@@ -110,9 +126,21 @@ const PLACE = [
   r = await gp.pullGooglePhotos(db);
   ok('two at once: the second one backs off', r.skipped && r.reason === 'already_running_or_done' && calls.details === 0);
 
-  db = fresh(); calls = world(db, [{ photo_reference: 'bad1', width: 1600, html_attributions: attr('Smith Plumbing') }, PLACE[0]]);
+  db = fresh(); calls = world(db, [{ id: 'bad1', owner: true }, PLACE[0]]);
   r = await gp.pullGooglePhotos(db);
-  ok('a download that is not a JPEG is dropped, the rest are kept', r.ok && r.stored === 1 && db.google_photos.photos[0].attribution === 'Jane Doe');
+  ok('a download that is not a JPEG is dropped, the rest are kept', r.ok && r.stored === 1 && db.google_photos.photos[0].by_owner === false);
+
+  db = fresh(); calls = world(db, [{ id: 'evil', url: 'https://evil.example.com/p/evil' }, PLACE[0]]);
+  r = await gp.pullGooglePhotos(db);
+  ok('a photo link that is not on Google\'s image hosts is never fetched', r.ok && r.stored === 1 && calls.photo === 1);
+
+  db = fresh(); calls = world(db, PLACE, { ownerCallFails: true });
+  r = await gp.pullGooglePhotos(db);
+  ok('if the business-posted request fails the photos are still pulled, just not marked', r.ok && r.stored === 4 && db.google_photos.from_business === 0);
+
+  db = fresh(); calls = world(db, [], { gone: true });
+  r = await gp.pullGooglePhotos(db);
+  ok('a place Outscraper cannot find is marked done, so it is not asked every hour', r.ok && r.stored === 0 && db.google_photos.reason === 'place_not_found' && !gp.needsPull(db));
 
   db = fresh(); calls = world(db, []);
   r = await gp.pullGooglePhotos(db);
@@ -222,9 +250,9 @@ const PLACE = [
     ok('refuses a caller without the secret', out.code === 401 && calls.details === 0);
     out = await send({ method: 'POST', headers: { 'x-bb-secret': process.env.BB_INTERNAL_SECRET }, body: { code: db.code } });
     ok('pulls for the client', out.code === 200 && out.data.ok && out.data.stored === 4);
-    delete process.env.GOOGLE_PLACES_KEY;
+    delete process.env.OUTSCRAPER_API_KEY;
     out = await send({ method: 'POST', headers: { 'x-bb-secret': process.env.BB_INTERNAL_SECRET }, body: { code: db.code } });
-    ok('with no key it answers with the reason', out.code === 200 && out.data.reason === 'no_google_key');
+    ok('with no key it answers with the reason', out.code === 200 && out.data.reason === 'no_outscraper_key');
   }
 
   global.fetch = realFetch;
