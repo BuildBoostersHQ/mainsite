@@ -53,6 +53,8 @@ const SHARE_IMAGE = 'https://files.leadconnectorhq.com/file/6af6120de2f577d4a30a
 const SAME_AS = [
   'https://chromewebstore.google.com/detail/contractor-website-checke/aodlincjjmjjnbcgeedalofjbnhmefmp',
   'https://github.com/BuildBoostersHQ',
+  'https://share.google/522tsdPSO8uQWn11D',
+  'https://www.youtube.com/@buildboosters',
 ];
 
 // Kept in step with the service area set on the Google Business Profile, plus every city with its own page.
