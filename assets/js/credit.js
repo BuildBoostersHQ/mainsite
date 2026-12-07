@@ -1,24 +1,35 @@
-/* The setup credit, worded the same way on the welcome page, the setup form and the thank-you page.
-   $50 for finishing setup on the day of payment and $20 for the next day. /api/onboarding sends the
-   two deadlines, which are the end of a day in Eastern time. */
+/* The setup discount, worded the same way on the welcome page, the setup form and the thank-you page.
+   $50 off month 2 for finishing setup within 12 hours, $30 within 25 hours. /api/onboarding sends the three
+   moments: first_until ($50 ends), second_public_until (when the $30 is said to end, 24 hours) and
+   second_until (when it really ends, one hour later, the extension everyone gets). On a quarterly or yearly
+   plan it comes off the next bill instead of month 2. */
 window.bbCredit = function (d) {
   var c = (d && d.credit) || {};
-  var monthly = !d.billing_cycle || /^monthly$/i.test(String(d.billing_cycle).trim());
-  var how = function (n) { return monthly ? '$' + n + ' comes off your next bill automatically' : 'I will add a $' + n + ' credit to your account'; };
-  var head = function (n) { return monthly ? '$' + n + ' off your next bill' : 'A $' + n + ' credit on your account'; };
-  var day = function (iso) {
-    /* The deadline is midnight, so the day it names is the one that ends there. */
-    return new Date(new Date(iso).getTime() - 60000).toLocaleDateString('en-US', { weekday: 'long', timeZone: 'America/New_York' });
+  var monthly = !d || !d.billing_cycle || /^monthly$/i.test(String(d.billing_cycle).trim());
+  var bill = monthly ? 'your second month' : 'your next bill';
+  var TZ = 'America/New_York';
+  var dayKey = function (ms) { return new Date(ms).toLocaleDateString('en-US', { timeZone: TZ }); };
+  /* "9:42 PM ET today", "9:42 AM ET tomorrow" or the weekday when it is further out. */
+  var clock = function (iso) {
+    var ms = new Date(iso).getTime(), now = Date.now();
+    var time = new Date(ms).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: TZ }) + ' ET';
+    var day = dayKey(ms) === dayKey(now) ? 'today' : dayKey(ms) === dayKey(now + 86400000) ? 'tomorrow'
+      : new Date(ms).toLocaleDateString('en-US', { weekday: 'long', timeZone: TZ });
+    return time + ' ' + day;
   };
-  if (c.earned) return { earned: c.earned, title: monthly ? 'You earned $' + c.earned + ' off your next bill' : 'You earned a $' + c.earned + ' credit', text: monthly ? 'Everything is in, so it comes off automatically.' : 'Everything is in, so I will add it to your account.' };
+  var what = 'Finish your setup, including your texting details and adding me as a manager on your Google profile';
+  if (c.earned) return { earned: c.earned, title: 'You earned $' + c.earned + ' off ' + bill, text: 'Everything is in, so it comes off automatically.' };
   var now = Date.now();
-  var first = c.same_day_until ? new Date(c.same_day_until).getTime() : 0;
-  var second = c.next_day_until ? new Date(c.next_day_until).getTime() : 0;
-  if (first && now < first) {
-    return { amount: 50, title: head(50), text: 'Finish your setup and add me to your Google profile by the end of ' + day(c.same_day_until) + ', and ' + how(50) + '. If it takes you until ' + day(c.next_day_until) + ', it is $20.' };
+  var t = function (k) { return c[k] ? new Date(c[k]).getTime() : 0; };
+  var first = t('first_until'), pub = t('second_public_until'), second = t('second_until');
+  if (first && now <= first) {
+    return { amount: 50, title: '$50 off ' + bill, text: what + ' by ' + clock(c.first_until) + ', and $50 comes off ' + bill + ' automatically. If it takes you until ' + clock(c.second_public_until) + ', it is $30.' };
   }
-  if (second && now < second) {
-    return { amount: 20, title: head(20), text: 'Finish your setup and add me to your Google profile by the end of ' + day(c.next_day_until) + ', and ' + how(20) + '.' };
+  if (pub && now <= pub) {
+    return { amount: 30, title: '$30 off ' + bill, text: what + ' by ' + clock(c.second_public_until) + ', and $30 comes off ' + bill + ' automatically.' };
+  }
+  if (second && now <= second) {
+    return { amount: 30, title: '$30 off ' + bill, text: 'The $30 window just closed, but everyone gets one more hour. ' + what + ' by ' + clock(c.second_until) + ', and $30 comes off ' + bill + ' automatically.' };
   }
   return null;
 };

@@ -106,7 +106,10 @@ function creditInfo(row) {
   const deadlines = row.created_at ? creditDeadlines(row.created_at) : null;
   const earned = row.setup_credit_amount || (row.credit_30_earned_at ? 30 : 0);
   if (!deadlines) return { earned, amounts: CREDITS };
-  return { earned, amounts: CREDITS, same_day_until: new Date(deadlines.sameDay).toISOString(), next_day_until: new Date(deadlines.nextDay).toISOString() };
+  const iso = (ms) => new Date(ms).toISOString();
+  // first_until: end of the $50 window. second_public_until: when the $30 window is said to end.
+  // second_until: when it really ends, one hour later.
+  return { earned, amounts: CREDITS, first_until: iso(deadlines.first), second_public_until: iso(deadlines.secondPublic), second_until: iso(deadlines.second) };
 }
 
 const find = async (code) => (await supabase(`${TABLE}?code=eq.${encodeURIComponent(code)}&select=*&limit=1`))[0] || null;
@@ -153,7 +156,7 @@ module.exports = async function handler(req, res) {
         welcome_done: !!row.welcome_done_at,
         // How many services and towns their plan holds.
         limits: limitsFor(row.tier),
-        // The setup credit: $50 for finishing on the day they paid, $20 for the next day.
+        // The setup discount: $50 off month 2 within 12 hours, $30 within 25.
         credit: creditInfo(row),
         options: row.options || {},
         // Names of the add-ons this client has already paid for, so the page does not offer them again.

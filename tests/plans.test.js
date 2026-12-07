@@ -1,4 +1,4 @@
-// Tests for the plan limits and the setup credit ($50 same day, $20 next day, Eastern time).
+// Tests for the plan limits and the setup discount ($50 off month 2 within 12 hours, $30 within 25).
 const { limitsFor, isWebsiteOnly, creditDeadlines, creditFor, setupDoneAt } = require('../api/_plans.js');
 const { clean, validBirthday, creditInfo } = require('../api/onboarding.js');
 const { applyCredit, check } = require('../api/form-check.js');
@@ -24,18 +24,19 @@ const et = (day, hour, min = 0) => new Date(Date.UTC(2026, 11, day, hour + 5, mi
   ok('the form keeps 4 services for essentials', clean({ services: towns }, 'essentials').services.length === 4);
   ok('registration fields are saved', clean({ a2p_first_name: 'Dave', a2p_address: '1 Main St', place_id: 'abc' }, 'essentials').a2p_address === '1 Main St');
 
-  ok('paid 10 AM, done 11 PM the same day: $50', creditFor(et(1, 10), et(1, 23)) === 50);
-  ok('paid 10 AM, done 12:30 AM the next day: $20', creditFor(et(1, 10), et(2, 0, 30)) === 20);
-  ok('paid 10 AM, done 11:59 PM the next day: $20', creditFor(et(1, 10), et(2, 23, 59)) === 20);
-  ok('paid 10 AM, done two days later: nothing', creditFor(et(1, 10), et(3, 9)) === 0);
-  ok('paid 7:59 PM, done the next morning: $20', creditFor(et(1, 19, 59), et(2, 9)) === 20);
-  ok('paid 8 PM, done the next evening: still $50', creditFor(et(1, 20), et(2, 22)) === 50);
-  ok('paid 8 PM, done two days later: $20', creditFor(et(1, 20), et(3, 12)) === 20);
-  ok('paid 8 PM, done three days later: nothing', creditFor(et(1, 20), et(4, 1)) === 0);
-  const summer = creditDeadlines('2026-07-01T15:00:00Z'); // 11 AM Eastern Daylight Time
-  ok('summer deadline is midnight Eastern', new Date(summer.sameDay).toISOString() === '2026-07-02T04:00:00.000Z');
-  ok('the end of a month rolls over', new Date(creditDeadlines(et(31, 10)).nextDay).toISOString() === '2027-01-02T05:00:00.000Z');
-  ok('the page is told both deadlines', creditInfo({ created_at: et(1, 10) }).same_day_until === '2026-12-02T05:00:00.000Z' && creditInfo({ created_at: et(1, 10) }).next_day_until === '2026-12-03T05:00:00.000Z');
+  // Hours after the setup link went out. The clock is the row's created_at.
+  const at = (hours, mins = 0) => new Date(new Date(et(1, 10)).getTime() + (hours * 60 + mins) * 60000).toISOString();
+  ok('done in 5 minutes: $50', creditFor(et(1, 10), at(0, 5)) === 50);
+  ok('done at exactly 12 hours: $50', creditFor(et(1, 10), at(12)) === 50);
+  ok('done at 12 hours 1 minute: $30', creditFor(et(1, 10), at(12, 1)) === 30);
+  ok('done at 24 hours: $30', creditFor(et(1, 10), at(24)) === 30);
+  ok('done at 24 hours 30 minutes: still $30, the extra hour is real', creditFor(et(1, 10), at(24, 30)) === 30);
+  ok('done at exactly 25 hours: $30', creditFor(et(1, 10), at(25)) === 30);
+  ok('done at 25 hours 1 minute: nothing', creditFor(et(1, 10), at(25, 1)) === 0);
+  ok('a late-night payment gets the same 12 hours', creditFor(et(1, 23), new Date(new Date(et(1, 23)).getTime() + 11 * 3600000).toISOString()) === 50);
+  ok('the deadlines are 12, 24 and 25 hours out', (() => { const d = creditDeadlines(et(1, 10)); const t0 = new Date(et(1, 10)).getTime(); return d.first - t0 === 12 * 3600000 && d.secondPublic - t0 === 24 * 3600000 && d.second - t0 === 25 * 3600000; })());
+  const info = creditInfo({ created_at: et(1, 10) });
+  ok('the page is told all three moments', info.first_until === at(12) && info.second_public_until === at(24) && info.second_until === at(25));
 
   const base = { tier: 'all_in_one', submitted_at: et(1, 12), google_requested_at: et(1, 13) };
   ok('not done until the EIN is in', setupDoneAt(base, {}) === '');
@@ -63,11 +64,12 @@ const et = (day, hour, min = 0) => new Date(Date.UTC(2026, 11, day, hour + 5, mi
   let r = await applyCredit({ id: 'row1', billing_cycle: 'monthly', stripe_customer_id: 'cus_123' }, 50);
   const sent = calls[0] || { opts: { headers: {}, body: '' } };
   ok('monthly credit goes to the Stripe customer balance', r.applied && r.id === 'cbtxn_1' && sent.url.endsWith('/v1/customers/cus_123/balance_transactions'));
-  ok('the credit is minus $50', /amount=-5000/.test(sent.opts.body) && /currency=usd/.test(sent.opts.body));
+  ok('the credit is minus $50 and says month 2', /amount=-5000/.test(sent.opts.body) && /currency=usd/.test(sent.opts.body) && /month\+2/.test(sent.opts.body));
   ok('a repeat can never credit twice', sent.opts.headers['Idempotency-Key'] === 'setup-credit-row1');
   calls = [];
-  r = await applyCredit({ id: 'row2', billing_cycle: 'quarterly', stripe_customer_id: 'cus_123' }, 20);
-  ok('a quarterly credit is left for Maddie', !r.applied && calls.length === 0 && /HighLevel/.test(r.note));
+  r = await applyCredit({ id: 'row2', billing_cycle: 'quarterly', stripe_customer_id: 'cus_123' }, 30);
+  ok('a quarterly client gets the same credit on their next bill', r.applied && calls.length === 1 && /amount=-3000/.test(calls[0].opts.body));
+  calls = [];
   r = await applyCredit({ id: 'row3', billing_cycle: 'monthly' }, 20);
   ok('no Stripe customer: left for Maddie', !r.applied && calls.length === 0);
   delete process.env.STRIPE_SECRET_KEY;
@@ -84,7 +86,7 @@ const et = (day, hour, min = 0) => new Date(Date.UTC(2026, 11, day, hour + 5, mi
   await check(row, new Date(et(1, 13)).getTime(), 'https://buildboosters.com', out);
   const patchCall = calls.find((c) => c.opts && c.opts.method === 'PATCH');
   const patch = patchCall ? JSON.parse(patchCall.opts.body) : {};
-  ok('same-day finisher earns $50 and it is applied', patch.setup_credit_amount === 50 && !!patch.setup_credit_applied_at && patch.setup_credit_stripe_id === 'cbtxn_1');
+  ok('a client who finished in 2 hours earns $50 and it is applied', patch.setup_credit_amount === 50 && !!patch.setup_credit_applied_at && patch.setup_credit_stripe_id === 'cbtxn_1');
   ok('the day setup finished is saved', patch.setup_done_at === et(1, 12));
   ok('the run reports the credit', out.credits.length === 1 && out.credits[0].amount === 50 && out.credits[0].applied);
   calls = [];

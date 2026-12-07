@@ -78,14 +78,14 @@ alter table public.client_onboarding
   add column if not exists nudges_sent jsonb not null default '{}'::jsonb,
   add column if not exists ghl_phone_number text,
   add column if not exists ghl_review_widget_id text,
-  add column if not exists credit_30_earned_at timestamptz,   -- the old $30 credit, kept for clients who earned it before the $50 and $20 credit replaced it
+  add column if not exists credit_30_earned_at timestamptz,   -- the old $30 credit, kept for clients who earned it before the $50 and $30 discount replaced it
   add column if not exists site_final_basics_at timestamptz,  -- no form after 72 hours, so the site was built from their Google profile
   add column if not exists site_rebuilt_at timestamptz,       -- the form came in after a basics build and the site was built again
   add column if not exists launch_checklist jsonb,            -- what the launch call still has to cover
   add column if not exists dob_private text,                  -- the owner's date of birth, for texting registration only. Never sent back to the page
   add column if not exists welcome_done_at timestamptz,       -- they finished the page they land on after paying
   add column if not exists setup_done_at timestamptz,         -- the day setup was finished: form, Google step and EIN all in
-  add column if not exists setup_credit_amount integer,       -- 50 for finishing on the day they paid, 20 for the next day, 0 for later
+  add column if not exists setup_credit_amount integer,       -- 50 for finishing within 12 hours of paying, 30 within 25 hours, 0 for later (older rows may hold 20)
   add column if not exists setup_credit_earned_at timestamptz,
   add column if not exists setup_credit_applied_at timestamptz, -- when the credit went onto their Stripe balance
   add column if not exists setup_credit_stripe_id text,       -- the Stripe balance transaction, so it can be found again

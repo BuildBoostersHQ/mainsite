@@ -155,7 +155,7 @@
       if (box) box.setAttribute('data-limit', String(limits[key]));
     });
 
-    /* The setup credit: $50 today, $20 tomorrow, nothing shown once both have passed. */
+    /* The setup discount: $50 off month 2 within 12 hours, $30 within 25, nothing shown once both have passed. */
     var credit = window.bbCredit ? window.bbCredit(d) : null;
     if (!demo) {
       if (credit) { $('ob-credit-title').textContent = credit.title; $('ob-credit-text').textContent = credit.text; }
@@ -399,6 +399,18 @@
       api('POST', { birthday: bday.value }).then(function () { bday.value = ''; bdayStatus.textContent = 'Your date of birth is saved and kept private.'; })
         .catch(function () { bdayStatus.textContent = 'That date did not save. Please check it and try again.'; });
     });
+
+    /* The texting details are also asked on /welcome. When they are already saved, this block shows as done
+       instead of asking again. The fields stay on the page (hidden), so nothing is lost and "Change my details" brings them back. */
+    var noEinType = /no EIN/i.test(answers.a2p_entity_type || '');
+    var detailsIn = !!(answers.a2p_entity_type && answers.a2p_legal_name && answers.a2p_first_name && answers.a2p_last_name &&
+      answers.a2p_email && answers.a2p_address && d.birthday_on_file && (noEinType || d.ein_on_file));
+    if (!demo && (d.welcome_done || detailsIn)) {
+      $('ob-a2p-body').hidden = true; $('ob-a2p-done').hidden = false; $('ob-a2p-eyebrow').textContent = 'Done';
+      $('ob-a2p-edit').addEventListener('click', function () {
+        $('ob-a2p-body').hidden = false; $('ob-a2p-done').hidden = true; $('ob-a2p-eyebrow').textContent = 'Start here';
+      });
+    }
 
     var gDone = function () { $('ob-gsteps').hidden = true; $('ob-ghelp').hidden = true; $('ob-google-done').hidden = false; };
     if (d.google_requested) gDone();

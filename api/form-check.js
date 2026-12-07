@@ -15,9 +15,9 @@
 //
 // Also, once per client:
 //   - with the first form text, Maddie gets the client's name and number so she can call
-//   - setup finished (form, Google step and EIN) on the day of payment earns $50 off, the next day earns $20.
-//     On a monthly plan the credit goes onto the client's Stripe balance, so it comes off their next bill
-//     with nobody touching it. On a quarterly or yearly plan Maddie is told to add it by hand.
+//   - setup finished (form, Google step and EIN) within 12 hours of payment earns $50 off month 2, within 25 hours $30.
+//     On every plan the credit goes onto the client's Stripe balance, so it comes off their next bill
+//     (month 2 on a monthly plan) with nobody touching it.
 //   - at 72 hours with no form, the site is built from the Google profile ("final with basics")
 //     and everything still missing goes on the launch call checklist
 //   - once the site is built, a text asking them to bring their customer list to the launch call
@@ -86,13 +86,9 @@ function openTracks(r, a) {
   return tracks;
 }
 
-// Puts the setup credit on the client's Stripe balance, which Stripe takes off their next invoice.
-// Only for monthly plans: a quarterly or yearly client has no bill coming for months, so that credit
-// goes on their HighLevel account by hand instead. The Idempotency-Key means a repeat never credits twice.
+// Puts the setup discount on the client's Stripe balance, which Stripe takes off their next invoice: month 2
+// on a monthly plan, the next bill on a quarterly or yearly plan. The Idempotency-Key means a repeat never credits twice.
 async function applyCredit(r, dollars) {
-  if (!/^monthly$/i.test(String(r.billing_cycle || 'monthly').trim())) {
-    return { applied: false, note: `They pay ${r.billing_cycle}, so add it to their HighLevel account credit.` };
-  }
   const key = String(process.env.STRIPE_SECRET_KEY || '').trim();
   const customer = String(r.stripe_customer_id || '');
   if (!key) return { applied: false, note: 'STRIPE_SECRET_KEY is not set in Vercel, so take it off their next bill in Stripe.' };
@@ -101,7 +97,7 @@ async function applyCredit(r, dollars) {
     const res = await fetch(`https://api.stripe.com/v1/customers/${customer}/balance_transactions`, {
       method: 'POST',
       headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/x-www-form-urlencoded', 'Idempotency-Key': `setup-credit-${r.id}` },
-      body: new URLSearchParams({ amount: String(-dollars * 100), currency: 'usd', description: `Setup credit: $${dollars} for finishing setup ${dollars === 50 ? 'the same day' : 'the next day'}` }).toString(),
+      body: new URLSearchParams({ amount: String(-dollars * 100), currency: 'usd', description: `Setup discount: $${dollars} off month 2 for finishing setup within ${dollars === 50 ? '12' : '25'} hours` }).toString(),
     });
     const data = await res.json().catch(() => ({}));
     if (res.ok && data.id) return { applied: true, id: data.id };
@@ -168,7 +164,7 @@ async function check(r, now, origin, out) {
   const doneAt = setupDoneAt(r, a);
   if (doneAt && !r.setup_done_at) patch.setup_done_at = doneAt;
 
-  // The setup credit: $50 for finishing on the day of payment, $20 for the next day. Worked out once.
+  // The setup discount: $50 off month 2 within 12 hours, $30 within 25. Worked out once.
   if (doneAt && r.created_at && r.setup_credit_amount == null && !r.credit_30_earned_at) {
     patch.setup_credit_amount = creditFor(r.created_at, doneAt);
     if (patch.setup_credit_amount) patch.setup_credit_earned_at = stamp;
@@ -179,7 +175,7 @@ async function check(r, now, origin, out) {
     if (result.applied) {
       patch.setup_credit_applied_at = stamp;
       patch.setup_credit_stripe_id = result.id || null;
-      await sendAlert(`$${owed} setup credit applied`, `${business} finished setup ${owed === 50 ? 'the same day' : 'the next day'}. $${owed} is on their Stripe balance and comes off their next bill.`).catch(() => {});
+      await sendAlert(`$${owed} setup credit applied`, `${business} finished setup within ${owed === 50 ? '12' : '25'} hours. $${owed} is on their Stripe balance and comes off their next bill.`).catch(() => {});
     } else {
       nudges.credit_by_hand = stamp;
       await sendAlert(`$${owed} setup credit to add by hand`, `${business} earned $${owed} for finishing setup. ${result.note}`).catch(() => {});

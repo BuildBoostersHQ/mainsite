@@ -14,7 +14,7 @@
 
   var SAMPLE = {
     first_name: 'Dave', billing_cycle: 'monthly', tier: 'all_in_one', ein_on_file: false, birthday_on_file: false,
-    credit: { earned: 0, same_day_until: new Date(Date.now() + 6 * 3600000).toISOString(), next_day_until: new Date(Date.now() + 30 * 3600000).toISOString() },
+    credit: { earned: 0, first_until: new Date(Date.now() + 6 * 3600000).toISOString(), second_public_until: new Date(Date.now() + 18 * 3600000).toISOString(), second_until: new Date(Date.now() + 19 * 3600000).toISOString() },
     answers: { business_name: 'Smith Plumbing', address: '1420 SW 8th St, Miami, FL 33135', place_id: 'sample' }
   };
 

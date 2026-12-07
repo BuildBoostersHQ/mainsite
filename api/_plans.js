@@ -8,12 +8,14 @@
 // 'website' is the old $79 website-only plan. It is asked for the same registration details as the
 // others, so a client on it can be moved to a texting plan without going back for them.
 //
-// Setup credit: $50 off when setup is finished on the same calendar day as the payment, $20 when it
-// is finished the next day. Days are Eastern time. A payment at 8 PM or later counts as the next day,
-// so a late buyer still gets a full day for each amount.
+// Setup discount, taken off the client's second month (their next bill on a quarterly or yearly plan):
+// $50 when setup is finished within 12 hours of the setup link going out, $30 within 25 hours.
+// The link goes out in the Stripe payment webhook, so the clock starts at payment.
+// The $30 window is told to clients as 24 hours, with one extra hour for everyone announced when it
+// closes, so the page and the texts say 24 until then but the code applies the $30 until hour 25.
 const TZ = 'America/New_York';
-const LATE_HOUR = 20;
-const CREDITS = { sameDay: 50, nextDay: 20 };
+const CREDITS = { first: 50, second: 30 };
+const HOURS = { first: 12, secondPublic: 24, second: 25 };
 
 // 12 services and 14 towns is the most the client site template builds pages for.
 const MOST = { services: 12, areas: 14 };
@@ -41,36 +43,21 @@ function easternParts(ms) {
   return { y: parts.year, m: parts.month, d: parts.day, h: parts.hour % 24 };
 }
 
-// The moment a calendar day starts in Miami. Day numbers past the end of a month roll over.
-function easternMidnight(y, m, d) {
-  const want = new Date(Date.UTC(y, m - 1, d));
-  for (const offset of [4, 5]) {
-    const t = Date.UTC(y, m - 1, d, offset);
-    const p = easternParts(t);
-    if (p.h === 0 && p.d === want.getUTCDate() && p.m === want.getUTCMonth() + 1) return t;
-  }
-  return Date.UTC(y, m - 1, d, 5);
-}
-
-// When each credit runs out for a client who paid at `paidIso`. Both are the end of a day in Miami.
+// When each discount runs out for a client whose setup link went out at `paidIso`.
 function creditDeadlines(paidIso) {
   const paid = new Date(paidIso).getTime();
   if (!Number.isFinite(paid)) return null;
-  const p = easternParts(paid);
-  const shift = p.h >= LATE_HOUR ? 1 : 0;
-  return {
-    sameDay: easternMidnight(p.y, p.m, p.d + 1 + shift),
-    nextDay: easternMidnight(p.y, p.m, p.d + 2 + shift),
-  };
+  const at = (hours) => paid + hours * 3600000;
+  return { first: at(HOURS.first), secondPublic: at(HOURS.secondPublic), second: at(HOURS.second) };
 }
 
-// The credit earned by finishing setup at `doneIso`: 50, 20 or 0.
+// The discount earned by finishing setup at `doneIso`: 50, 30 or 0.
 function creditFor(paidIso, doneIso) {
   const deadlines = creditDeadlines(paidIso);
   const done = new Date(doneIso).getTime();
   if (!deadlines || !Number.isFinite(done)) return 0;
-  if (done < deadlines.sameDay) return CREDITS.sameDay;
-  if (done < deadlines.nextDay) return CREDITS.nextDay;
+  if (done <= deadlines.first) return CREDITS.first;
+  if (done <= deadlines.second) return CREDITS.second;
   return 0;
 }
 
@@ -100,4 +87,4 @@ function setupDoneAt(row, answers) {
   return new Date(Math.max(...times.map((t) => new Date(t).getTime()))).toISOString();
 }
 
-module.exports = { CREDITS, MOST, limitsFor, isWebsiteOnly, easternParts, creditDeadlines, creditFor, noEin, noEinNeeded, soleDetailsDone, setupDoneAt };
+module.exports = { CREDITS, HOURS, MOST, limitsFor, isWebsiteOnly, easternParts, creditDeadlines, creditFor, noEin, noEinNeeded, soleDetailsDone, setupDoneAt };

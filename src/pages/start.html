@@ -50,13 +50,15 @@ sitemap: false
 
 <div class="ob-thanks ob-thanks-top" id="ob-credit">
 <div class="ob-eyebrow ob-eyebrow-dark">A little thank you</div>
-<div class="ob-thirty" id="ob-credit-title">$50 off your next bill</div>
-<p id="ob-credit-text">Finish your setup and add me to your Google profile the same day you sign up, and $50 comes off your next bill automatically. If it takes you until the next day, it is $20.</p>
+<div class="ob-thirty" id="ob-credit-title">$50 off your second month</div>
+<p id="ob-credit-text">Finish your setup, including your texting details and adding me as a manager on your Google profile, within 12 hours of signing up, and $50 comes off your second month automatically. If it takes you up to 25 hours, it is $30.</p>
 </div>
 
 <section class="ob-sec" id="ob-a2p">
-<div class="ob-eyebrow ob-eyebrow-dark">Start here</div>
+<div class="ob-eyebrow ob-eyebrow-dark" id="ob-a2p-eyebrow">Start here</div>
 <h2>For your texting number</h2>
+<div class="ob-a2p-done" id="ob-a2p-done" hidden><p class="ob-note"><strong>Done.</strong> Your texting details are saved, so there is nothing to fill in here. <button class="ob-linkbtn" type="button" id="ob-a2p-edit">Change my details</button></p></div>
+<div id="ob-a2p-body">
 <p class="ob-sub">The phone carriers make every business register before it can send texts, and these are the details they ask for. Your EIN and your date of birth are kept private, they are used only for that registration, and I delete them as soon as your number is approved.</p>
 <div class="ob-grid">
 <div class="ob-full ob-narrow"><label for="ob-a2p_legal_name">Legal business name <span class="ob-hint">(exactly as it appears on your IRS letter)</span></label><input id="ob-a2p_legal_name" data-key="a2p_legal_name" type="text" autocomplete="off"></div>
@@ -76,6 +78,7 @@ sitemap: false
 <p class="ob-note" id="ob-ein-status" role="status" hidden></p>
 <p class="ob-note" id="ob-ein-none" hidden>No EIN is fine. I will register you as a sole proprietor under your own name, and the carriers will text a code to your cell that I will ask you for.</p>
 <p class="ob-note" id="ob-sole-note" hidden>A sole proprietor with an EIN registers under the name on the IRS letter, which is usually your own full name.</p>
+</div>
 </section>
 
 <section class="ob-google" aria-labelledby="ob-g-h">
@@ -121,7 +124,7 @@ sitemap: false
 <section class="ob-sec">
 <h2>Where will you drive for a job?</h2>
 <p class="ob-sub">Tap the towns you cover, up to <span data-limit-for="areas">14</span>, and your site gets a page for each one so people nearby can find you.</p>
-<div class="ob-chips" data-chips="areas" data-limit="10" role="group" aria-label="Service areas"></div>
+<div class="ob-chips" data-chips="areas" data-limit="14" role="group" aria-label="Service areas"></div>
 <p class="ob-cap" id="ob-cap-areas" role="status" hidden>That is <span data-limit-for="areas">14</span> towns, which is the most your plan holds. Untap one if you want to swap it for another.</p>
 <div class="ob-one"><label for="ob-areas_other">Service more areas?</label><input id="ob-areas_other" data-key="areas_other" type="text" placeholder="Key Biscayne, South Miami"></div>
 </section>
@@ -185,7 +188,7 @@ sitemap: false
 
 <section class="ob-sec ob-rule" id="photos">
 <h2>Photos of your work</h2>
-<p class="ob-sub">This one can wait until after. Real photos from your phone beat stock photos every time, and shots of you and your crew on a job are the ones that win people over. Six is plenty to start.</p>
+<p class="ob-sub">Photos are part of this page, so you can add them right here from your phone, including ones that are not on your Google profile. This one can wait, and adding them later does not change your discount. Real photos from your phone beat stock photos every time, and shots of you and your crew on a job are the ones that win people over. Six is plenty to start.</p>
 <input type="file" id="ob-photo-input" accept="image/*" multiple hidden>
 <p class="ob-note ob-photo-count" id="ob-photo-count" role="status" hidden></p>
 <div class="ob-row">

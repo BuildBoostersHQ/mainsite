@@ -1,4 +1,4 @@
-/* Thank-you page after the onboarding form (/start-thank-you/<code>). Shows what is left for the setup credit,
+/* Thank-you page after the onboarding form (/start-thank-you/<code>). Shows what is left for the setup discount,
    the launch call with add-to-calendar buttons, and what happens next. No code shows a sample client. */
 (function () {
   var root = document.getElementById('ob-ty');
@@ -13,7 +13,7 @@
     return { first_name: 'Dave', launch_call_at: '', launch_call_start: start.toISOString(), photo_folder_url: '',
       google_requested: true, google_approved: false, submitted: true,
       ein_on_file: true, billing_cycle: 'monthly',
-      credit: { earned: 0, same_day_until: new Date(Date.now() + 6 * 3600 * 1000).toISOString(), next_day_until: new Date(Date.now() + 30 * 3600 * 1000).toISOString() } };
+      credit: { earned: 0, first_until: new Date(Date.now() + 6 * 3600 * 1000).toISOString(), second_public_until: new Date(Date.now() + 18 * 3600 * 1000).toISOString(), second_until: new Date(Date.now() + 19 * 3600 * 1000).toISOString() } };
   }
   var stamp = function (d) { return d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, ''); };
   var nice = function (d) {
@@ -34,8 +34,8 @@
       var n = c.earned || c.amount;
       var monthly = !d.billing_cycle || /^monthly$/i.test(String(d.billing_cycle).trim());
       $('ty-credit-eyebrow').textContent = 'A little thank you';
-      $('ty-credit-title').textContent = monthly ? 'You earned $' + n + ' off your next bill' : 'You earned a $' + n + ' credit';
-      $('ty-credit-text').textContent = monthly ? 'Everything is in, so it comes off automatically.' : 'Everything is in, so I will add it to your account.';
+      $('ty-credit-title').textContent = 'You earned $' + n + ' off ' + (monthly ? 'your second month' : 'your next bill');
+      $('ty-credit-text').textContent = 'Everything is in, so it comes off automatically.';
     } else {
       $('ty-credit-eyebrow').textContent = missing.length === 1 ? 'One thing left' : 'A couple of things left';
       $('ty-credit-title').textContent = "Let's get you that $" + c.amount + ' off';
