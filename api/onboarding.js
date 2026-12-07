@@ -13,6 +13,7 @@ const FLAGS = ['photo_reminders', 'show_address', 'google_updates_opt_out', 'a2p
 const SMS_CONSENT = 'I agree to receive service texts from Build Boosters at the cell number I gave above, about my account, my website and my setup. Message frequency varies. Message and data rates may apply. Reply STOP to opt out or HELP for help.';
 // How many services and towns a client can pick depends on their plan (see _plans.js).
 const { limitsFor, creditDeadlines, CREDITS } = require('./_plans');
+const { isGoogleName } = require('./_google-photos');
 const LISTS = { vibes: 2, badges: 12 };
 const SESSION = /^cs_[A-Za-z0-9_]{10,200}$/;
 const ACTIONS = { request_google: 'google_requested_at', text_link: 'text_link_requested_at', submit: 'submitted_at', welcome_done: 'welcome_done_at' };
@@ -92,6 +93,51 @@ async function storePhoto(row, base64) {
   return name;
 }
 
+// Storage calls for the photo gallery on the setup page. The bucket is private, so the page gets short-lived links.
+const storageHeaders = () => ({ apikey: secret(), Authorization: `Bearer ${secret()}`, 'Content-Type': 'application/json' });
+const PHOTO_NAME = /^[A-Za-z0-9][A-Za-z0-9._-]{0,120}\.jpe?g$/i;
+
+// Every photo in this client's folder (their own and the ones pulled from Google), each with a link that works for an hour.
+async function listPhotos(row) {
+  const listed = await fetch(`${baseUrl()}/storage/v1/object/list/${BUCKET}`, {
+    method: 'POST', headers: storageHeaders(),
+    body: JSON.stringify({ prefix: row.id, limit: 200, sortBy: { column: 'created_at', order: 'asc' } }),
+  });
+  if (!listed.ok) return [];
+  const names = (await listed.json()).map((f) => f && f.name).filter((n) => PHOTO_NAME.test(String(n || ''))).slice(0, 150);
+  if (!names.length) return [];
+  const signed = await fetch(`${baseUrl()}/storage/v1/object/sign/${BUCKET}`, {
+    method: 'POST', headers: storageHeaders(), body: JSON.stringify({ expiresIn: 3600, paths: names.map((n) => `${row.id}/${n}`) }),
+  });
+  if (!signed.ok) return [];
+  const manifest = new Map((((row.google_photos || {}).photos) || []).map((p) => [p.name, p]));
+  return (await signed.json()).filter((x) => x && x.signedURL).map((x) => {
+    const name = String(x.path || '').split('/').pop();
+    const g = isGoogleName(name);
+    return { name, url: `${baseUrl()}/storage/v1${x.signedURL}`, google: g, by_owner: g && !!(manifest.get(name) || {}).by_owner };
+  });
+}
+
+// Deletes one photo for good: the file, its screened copy, and every mention of it on the client's row.
+async function deletePhoto(row, name) {
+  if (!PHOTO_NAME.test(String(name || ''))) { const e = new Error('bad photo name'); e.status = 400; e.code = 'photo_invalid'; throw e; }
+  const patch = {};
+  const g = isGoogleName(name);
+  const manifest = row.google_photos;
+  if (manifest && Array.isArray(manifest.photos) && manifest.photos.some((p) => p.name === name)) {
+    patch.google_photos = { ...manifest, photos: manifest.photos.filter((p) => p.name !== name) };
+  }
+  if (Array.isArray(row.processed_photos) && row.processed_photos.some((p) => p && p.name === name)) {
+    patch.processed_photos = row.processed_photos.filter((p) => !(p && p.name === name));
+  }
+  if (!g) patch.photo_count = Math.max(0, (row.photo_count || 0) - 1);
+  for (const path of [`${row.id}/${name}`, `${row.id}/processed/${name}`]) {
+    try { await fetch(`${baseUrl()}/storage/v1/object/${BUCKET}/${path}`, { method: 'DELETE', headers: storageHeaders() }); } catch (e) { /* a leftover file is never shown */ }
+  }
+  if (Object.keys(patch).length) await supabase(`${TABLE}?id=eq.${row.id}`, { method: 'PATCH', body: JSON.stringify(patch) });
+  return patch;
+}
+
 // A real date of birth for an adult, written as 1985-07-04.
 function validBirthday(value, nowIso) {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
@@ -133,6 +179,12 @@ module.exports = async function handler(req, res) {
       if (!row) return res.status(404).json({ error: 'not_found' });
       // The client's website asks this on every build: thin site until the texting registration is approved, full after.
       if (req.query.view === 'site') return res.status(200).json({ a2p_approved: !!row.a2p_registered_at });
+      // The photo gallery on the setup page. pulling is true while the Google photos are still being fetched.
+      if (req.query.view === 'photos') {
+        const a = { ...(row.prefill || {}), ...(row.answers || {}) };
+        const pulling = !!a.place_id && !row.google_photos_pulled_at;
+        return res.status(200).json({ pulling, photos: await listPhotos(row) });
+      }
       return res.status(200).json({
         first_name: row.owner_first_name || '',
         tier: row.tier || '',
@@ -173,6 +225,10 @@ module.exports = async function handler(req, res) {
       const patch = { updated_at: now };
       const changes = clean(body.answers, row.tier);
       if (Object.keys(changes).length) patch.answers = { ...(row.answers || {}), ...changes };
+      if (body.delete_photo !== undefined) {
+        await deletePhoto(row, body.delete_photo);
+        return res.status(200).json({ ok: true, deleted: String(body.delete_photo) });
+      }
       if (body.photo !== undefined) {
         if ((row.photo_count || 0) >= MAX_PHOTOS) return res.status(400).json({ error: 'photo_limit' });
         await storePhoto(row, body.photo);

@@ -135,3 +135,8 @@ Add `comp` (the competitor's name) and `compkw` (up to four searches, separated 
 ## Add-on on the setup page
 
 `/start/<code>` offers Google Business Profile optimization ($349, one time) to clients on the website plan. It stays hidden until a Stripe payment link is set in `GBP_ADDON_LINK` at the top of the add-on block in `assets/js/start.js` (or in one client's `options.gbp_addon_link`). The payment link needs the tag `addon` = `gbp_optimization`. The page adds the client's code to the link, and `/api/stripe-webhook` saves the payment in the `addons` column and texts Maddie. Run the latest `supabase/client_onboarding.sql` once to add that column.
+
+## Photo gallery and saved reviews
+
+- `/start/<code>` shows every photo in the client's folder (their own and the Google ones) in a grid. The x on a photo deletes the file, its screened copy and its entries on the row (`POST /api/onboarding { delete_photo }`). The list comes from `GET /api/onboarding?code=...&view=photos`, with one-hour links because the bucket is private.
+- The Google photo pull also saves the newest 30 reviews into `google_reviews` (run the new `alter table` in `supabase/client_onboarding.sql`). They are never sent to the setup page.

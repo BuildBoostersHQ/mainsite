@@ -441,6 +441,40 @@
       });
     }
     countText('');
+
+    /* The photo gallery: what we pulled from their Google profile plus anything they sent. The X deletes a photo for good. */
+    var gWrap = $('ob-gallery-wrap'), gNote = $('ob-gallery-note'), gGrid = $('ob-gallery'), gTimer = null, gTries = 0;
+    function drawGallery(photos, pulling) {
+      gGrid.textContent = '';
+      photos.forEach(function (p) {
+        var cell = document.createElement('div'); cell.className = 'ob-shot';
+        var img = document.createElement('img'); img.src = p.url; img.loading = 'lazy'; img.alt = p.google ? 'A photo from your Google profile' : 'A photo you sent';
+        var x = document.createElement('button'); x.type = 'button'; x.textContent = '\u00d7'; x.setAttribute('aria-label', 'Delete this photo');
+        x.addEventListener('click', function () {
+          x.disabled = true;
+          (demo ? Promise.resolve({}) : api('POST', { delete_photo: p.name })).then(function () {
+            cell.remove();
+            if (!p.google && have > 0) { have--; countText(''); }
+            if (!gGrid.children.length) gWrap.hidden = true;
+          }).catch(function () { x.disabled = false; countText('That photo did not delete. Please try again.'); });
+        });
+        cell.appendChild(img); cell.appendChild(x); gGrid.appendChild(cell);
+      });
+      gWrap.hidden = !photos.length && !pulling;
+      gNote.textContent = pulling && !photos.length ? 'I am pulling the photos from your Google profile now. They will show up here in a moment.'
+        : photos.length ? 'These are on your site. Tap the x on any you do not like and it is deleted.' : '';
+    }
+    function loadGallery() {
+      if (demo) return;
+      fetch('/api/onboarding?code=' + encodeURIComponent(code) + '&view=photos').then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (r) {
+          if (!r) return;
+          drawGallery(r.photos || [], !!r.pulling);
+          clearTimeout(gTimer);
+          if (r.pulling && ++gTries < 20) gTimer = setTimeout(loadGallery, 4000);
+        }).catch(function () {});
+    }
+    loadGallery();
     pBtn.addEventListener('click', function () { pIn.click(); });
     pIn.addEventListener('change', function () {
       var files = Array.prototype.slice.call(pIn.files || []);
@@ -456,7 +490,7 @@
         var file = files.shift();
         countText('Sending photo ' + (done + failed + 1) + '.');
         shrink(file).then(function (data) { return demo ? null : api('POST', { photo: data }); })
-          .then(function (r) { done++; if (r && r.photo_count) have = r.photo_count; else if (demo) have++; next(); })
+          .then(function (r) { done++; if (r && r.photo_count) have = r.photo_count; else if (demo) have++; next(); loadGallery(); })
           .catch(function () { failed++; next(); });
       })();
     });
