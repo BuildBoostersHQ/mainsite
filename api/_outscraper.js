@@ -103,4 +103,23 @@ async function fetchPhotos(place, opts = {}) {
   return { found: true, name: hit.name || '', photos };
 }
 
-module.exports = { outscraperKey, searchPlaces, fetchPhotos, normalizePlace, hoursLines };
+// The newest Google reviews for one place, kept in the database only. Returns { found, rating, count, reviews }.
+// Field names follow Outscraper's reviews service; anything missing comes back empty rather than failing.
+async function fetchReviews(place, opts = {}) {
+  const data = await call('/maps/reviews-v3', {
+    query: place, reviewsLimit: opts.limit || 30, limit: 1, sort: 'newest', async: 'false', language: 'en', region: 'us',
+  }, opts);
+  const hit = flatten(data)[0];
+  if (!hit) return { found: false, rating: 0, count: 0, reviews: [] };
+  const reviews = (Array.isArray(hit.reviews_data) ? hit.reviews_data : []).map((r) => ({
+    id: String(r.review_id || ''),
+    author: String(r.author_title || '').slice(0, 120),
+    rating: Number(r.review_rating) || 0,
+    text: String(r.review_text || '').slice(0, 2000),
+    at: String(r.review_datetime_utc || ''),
+    reply: String(r.owner_answer || '').slice(0, 2000),
+  })).filter((r) => r.rating || r.text);
+  return { found: true, rating: Number(hit.rating) || 0, count: Number(hit.reviews) || 0, reviews };
+}
+
+module.exports = { outscraperKey, searchPlaces, fetchPhotos, fetchReviews, normalizePlace, hoursLines };

@@ -18,7 +18,7 @@
 // no_outscraper_key.
 const crypto = require('crypto');
 const { sb } = require('./_sb');
-const { outscraperKey, fetchPhotos } = require('./_outscraper');
+const { outscraperKey, fetchPhotos, fetchReviews } = require('./_outscraper');
 
 const TABLE = 'client_onboarding';
 const BUCKET = 'client-photos';
@@ -219,6 +219,7 @@ async function pullGooglePhotos(row, opts = {}) {
     if (old.length && Array.isArray(row.processed_photos)) fields.processed_photos = row.processed_photos.filter((p) => !old.includes(p.name));
     await patchRow(row.id, fields);
     if (old.length) await removeStored(row.id, old);
+    await saveReviews(row.id, placeId, signal);
     return { ok: true, stored: saved.length, from_business: manifest.from_business, from_customers: manifest.from_customers, reason: manifest.reason };
   } catch (e) {
     console.error('google-photos:', e.hint || e.message);
@@ -234,6 +235,20 @@ async function pullGooglePhotos(row, opts = {}) {
       }
     } catch (e2) { console.error('google-photos: could not release:', e2.message); }
     return { ok: false, reason: e.message };
+  }
+}
+
+// Saves the place's newest reviews on the client's row. They are kept for us and never shown to the client.
+// Never throws: a missing google_reviews column or a failed lookup must not undo the photos.
+async function saveReviews(clientId, placeId, signal) {
+  try {
+    const r = await fetchReviews(placeId, { limit: 30, signal });
+    if (!r.found) return false;
+    await patchRow(clientId, { google_reviews: { place_id: placeId, pulled_at: new Date().toISOString(), rating: r.rating, count: r.count, reviews: r.reviews } });
+    return true;
+  } catch (e) {
+    console.error('google-photos: reviews not saved:', e.hint || e.message);
+    return false;
   }
 }
 
@@ -325,5 +340,5 @@ function sitePhotos(row) {
 module.exports = {
   PREFIX, MAX_GOOGLE_PHOTOS, SITE_PHOTO_TARGET,
   isGoogleName, placeIdOf, placeIdFromUrl, uploaderName, postedByBusiness, rankPhotos, needsPull,
-  pullGooglePhotos, kickGooglePhotos, preparePhotos, catchUpGooglePhotos, sitePhotos,
+  pullGooglePhotos, saveReviews, kickGooglePhotos, preparePhotos, catchUpGooglePhotos, sitePhotos,
 };

@@ -227,6 +227,11 @@ alter table public.client_onboarding
   add column if not exists google_photos_pulled_at timestamptz,
   add column if not exists google_photos_started_at timestamptz;
 
+-- Added for saving a client's Google reviews (done by the same pull as the photos). Kept here for us,
+-- never sent to the setup page: { place_id, pulled_at, rating, count, reviews: [{ author, rating, text, at, reply }] }.
+alter table public.client_onboarding
+  add column if not exists google_reviews jsonb;
+
 -- Safety net: once a week, check for an EIN that has sat for more than 60 days and delete it by hand:
 --   update public.client_onboarding set ein_private = null, ein_deleted_at = now()
 --   where ein_private is not null and ein_provided_at < now() - interval '60 days';

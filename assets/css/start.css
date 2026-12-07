@@ -125,3 +125,9 @@ html,body{margin:0;padding:0;background:#fff}
 .ob-addr-list button:hover,.ob-addr-list button:focus{background:#f4f7fb;outline:none}
 .ob-addr .ob-note{margin-top:8px;font-size:15px}
 .ob-linkbtn{font:inherit;color:#0b2440;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline}
+
+.ob-gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin:14px 0 4px;max-width:720px}
+.ob-shot{position:relative;aspect-ratio:1/1;border-radius:8px;overflow:hidden;background:#e8edf2}
+.ob-shot img{width:100%;height:100%;object-fit:cover;display:block}
+.ob-shot button{position:absolute;top:6px;right:6px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(11,36,64,.85);color:#fff;font-size:20px;line-height:1;cursor:pointer}
+.ob-shot button:disabled{opacity:.5}
