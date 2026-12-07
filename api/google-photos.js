@@ -7,9 +7,10 @@
 // It is safe to call again and again: a client whose photos are already pulled is skipped.
 // All of the work is in _google-photos.js.
 //
-// Needs: BB_INTERNAL_SECRET, GOOGLE_PLACES_KEY, plus the two Supabase variables.
+// Needs: BB_INTERNAL_SECRET, OUTSCRAPER_API_KEY, plus the two Supabase variables.
 const { sb, allowed, configured } = require('./_sb');
 const { pullGooglePhotos } = require('./_google-photos');
+const { outscraperKey } = require('./_outscraper');
 
 const CODE = /^[A-Za-z0-9_-]{12,64}$/;
 
@@ -18,7 +19,7 @@ module.exports = async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'method_not_allowed' });
   if (!configured() || !process.env.BB_INTERNAL_SECRET) return res.status(500).json({ error: 'not_configured' });
   if (!allowed(req)) return res.status(401).json({ error: 'unauthorized' });
-  if (!String(process.env.GOOGLE_PLACES_KEY || '').trim()) return res.status(200).json({ ok: false, skipped: true, reason: 'no_google_key' });
+  if (!outscraperKey()) return res.status(200).json({ ok: false, skipped: true, reason: 'no_outscraper_key' });
 
   const code = String((req.body && req.body.code) || '').trim();
   if (!CODE.test(code)) return res.status(400).json({ error: 'code_required' });

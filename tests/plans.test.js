@@ -49,7 +49,11 @@ const et = (day, hour, min = 0) => new Date(Date.UTC(2026, 11, day, hour + 5, mi
 
   ok('a P.O. box is refused', (await checkAddress('P.O. Box 12, Miami, FL 33101')).reason === 'mailbox');
   ok('a rented mailbox is refused', (await checkAddress('82 NE 191st St, PMB 383218, Miami, FL')).reason === 'mailbox');
-  ok('a street address passes when Google is not set up', (await checkAddress('1420 SW 8th St, Miami, FL 33135')).ok === true);
+  // The address check asks the US Census geocoder. With no network it must pass the address unchecked.
+  const fetchBeforeAddress = global.fetch;
+  global.fetch = async () => { throw new Error('offline'); };
+  ok('a street address passes unchecked when the geocoder cannot be reached', (await checkAddress('1420 SW 8th St, Miami, FL 33135')).ok === true);
+  global.fetch = fetchBeforeAddress;
 
   // Applying the credit in Stripe.
   const realFetch = global.fetch;

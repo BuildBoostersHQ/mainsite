@@ -13,9 +13,12 @@
 //   - It runs once per client and Google place. google_photos_pulled_at marks it done, and
 //     google_photos_started_at stops two runs at once.
 //
-// Needs GOOGLE_PLACES_KEY. Without it, every entry point skips with the reason no_google_key.
+// Needs OUTSCRAPER_API_KEY. The photo links come from Outscraper (see _outscraper.js), which reads Google
+// Maps for us, so there is no Google key. Without it, every entry point skips with the reason
+// no_outscraper_key.
 const crypto = require('crypto');
 const { sb } = require('./_sb');
+const { outscraperKey, fetchPhotos } = require('./_outscraper');
 
 const TABLE = 'client_onboarding';
 const BUCKET = 'client-photos';
@@ -29,7 +32,6 @@ const STALE_MS = 15 * 60000;      // a run that started this long ago and never 
 // the client sends pushes one Google photo off, and at this many of their own there are none left.
 const SITE_PHOTO_TARGET = 8;
 
-const placesKey = () => String(process.env.GOOGLE_PLACES_KEY || '').trim();
 const baseUrl = () => String(process.env.SUPABASE_URL || '').trim().replace(/\/+$/, '').replace(/\/rest\/v1$/, '');
 const secret = () => String(process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
 const storageHeaders = () => ({ apikey: secret(), Authorization: `Bearer ${secret()}` });
@@ -78,27 +80,44 @@ function rankPhotos(photos, businessNames) {
     .filter((p) => p && p.photo_reference && !(p.width && p.width < MIN_WIDTH))
     .map((p) => {
       const attribution = uploaderName(p);
-      return { reference: p.photo_reference, width: p.width || 0, height: p.height || 0, attribution, by_owner: postedByBusiness(attribution, names) };
+      // Outscraper can tell us a photo is the business's own; Google's attribution name is the fallback.
+      return { reference: p.photo_reference, width: p.width || 0, height: p.height || 0, attribution, by_owner: p.by_owner === true || postedByBusiness(attribution, names) };
     });
   return [...usable.filter((p) => p.by_owner), ...usable.filter((p) => !p.by_owner)].slice(0, MAX_GOOGLE_PHOTOS);
 }
 
 const isJpeg = (bytes) => bytes.length > 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
 
+// The place's name and its photo links, from Outscraper. Two requests run side by side: all the photos, and
+// only the ones the business posted itself, so those can go first. The second is a bonus: if it fails, the
+// photos are still used and just are not marked. A failure of the first throws, so the hourly check retries.
+// Each photo comes back in the shape rankPhotos reads; the link stands in for Google's photo reference.
 async function fetchPlace(placeId, signal) {
-  const url = `https://maps.googleapis.com/maps/api/place/details/json?place_id=${encodeURIComponent(placeId)}&fields=name,photos&key=${placesKey()}`;
-  const res = await fetch(url, { signal });
-  if (!res.ok) throw new Error(`Google Places details ${res.status}`);
-  const data = await res.json();
-  if (data.status === 'NOT_FOUND' || data.status === 'ZERO_RESULTS') return { name: '', photos: [], gone: true };
-  if (data.status !== 'OK') throw new Error(`Google Places details: ${data.status}`);
-  return { name: (data.result && data.result.name) || '', photos: (data.result && data.result.photos) || [] };
+  const [all, owner] = await Promise.all([
+    fetchPhotos(placeId, { limit: 30, signal }),
+    fetchPhotos(placeId, { limit: 12, tag: 'by owner', signal }).catch(() => null),
+  ]);
+  if (!all.found) return { name: '', photos: [], gone: true };
+  const ownerIds = new Set(((owner && owner.photos) || []).map((p) => p.id));
+  const seen = new Set();
+  const photos = [...((owner && owner.photos) || []), ...all.photos]
+    .filter((p) => p.url && !seen.has(p.id) && seen.add(p.id))
+    .map((p) => ({ photo_reference: p.url, by_owner: ownerIds.has(p.id), html_attributions: [] }));
+  return { name: all.name || '', photos };
+}
+
+// Photo links must point at Google's own image hosts and nowhere else, since they come from a third party.
+function isGoogleImageUrl(ref) {
+  try {
+    const u = new URL(String(ref));
+    return u.protocol === 'https:' && /(^|\.)(googleusercontent\.com|ggpht\.com)$/i.test(u.hostname);
+  } catch (e) { return false; }
 }
 
 // Downloads one photo from Google. Returns null for anything that is not a JPEG of a sensible size.
 async function downloadGooglePhoto(reference, signal) {
-  const url = `https://maps.googleapis.com/maps/api/place/photo?maxwidth=1600&photo_reference=${encodeURIComponent(reference)}&key=${placesKey()}`;
-  const res = await fetch(url, { signal });
+  if (!isGoogleImageUrl(reference)) return null;
+  const res = await fetch(String(reference), { signal });
   if (!res.ok) return null;
   const bytes = Buffer.from(await res.arrayBuffer());
   return isJpeg(bytes) && bytes.length <= MAX_PHOTO_BYTES ? bytes : null;
@@ -135,7 +154,7 @@ function needsPull(row) {
 //   budgetMs      how long it may take. A run that goes over is dropped and tried again by the hourly check.
 //   findByPhone   when no place is known, look the business up by its phone number first.
 async function pullGooglePhotos(row, opts = {}) {
-  if (!placesKey()) return { ok: false, skipped: true, reason: 'no_google_key' };
+  if (!outscraperKey()) return { ok: false, skipped: true, reason: 'no_outscraper_key' };
   if (!row || !row.id) return { ok: false, skipped: true, reason: 'no_client' };
   const signal = AbortSignal.timeout(opts.budgetMs || 60000);
   const a = answersOf(row);
@@ -227,7 +246,7 @@ const originOf = (req) => {
 // must not be held up (the payment webhook, the setup form). The pull runs in its own function, and
 // whatever does not get done is picked up by the hourly check. Never throws.
 async function kickGooglePhotos(req, code, waitMs = 2500) {
-  if (!placesKey()) return { kicked: false, reason: 'no_google_key' };
+  if (!outscraperKey()) return { kicked: false, reason: 'no_outscraper_key' };
   const key = String(process.env.BB_INTERNAL_SECRET || '').trim();
   if (!key) return { kicked: false, reason: 'no_internal_secret' };
   try {
@@ -280,7 +299,7 @@ async function preparePhotos(req, row, opts = {}) {
 // A few per run, so one slow hour never holds up the reminders.
 async function catchUpGooglePhotos(rows, opts = {}) {
   const out = [];
-  if (!placesKey()) return { skipped: 'no_google_key', pulled: out };
+  if (!outscraperKey()) return { skipped: 'no_outscraper_key', pulled: out };
   const due = (rows || []).filter(needsPull).slice(0, opts.limit || 5);
   for (const r of due) {
     const result = await pullGooglePhotos(r, { budgetMs: opts.budgetMs || 40000 });

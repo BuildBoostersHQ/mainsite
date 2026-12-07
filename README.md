@@ -74,7 +74,7 @@ So that a new site never goes out without real photos, the client's own Google p
 - Up to 10 photos are saved into the client's folder in the private `client-photos` bucket with names that start with `google-`, and `/api/process-photos` screens them like any other photo. Photos the business posted itself are ranked first, customer photos only fill the gap, and who posted each one is saved in the `google_photos` column.
 - The client's own photos always come first. Google photos only top the site up to 8 photos, so each approved photo from the client pushes one Google photo off, and at 8 of their own there are none left. The rule is applied each time `client.json` is written.
 - Google photos never change `photo_count` or `photos_last_at`, so the photo reminders and the "needs more photos" task keep asking for job photos.
-- It runs once per client and place (`google_photos_pulled_at`). With no `GOOGLE_PLACES_KEY` it skips with the reason `no_google_key`.
+- It runs once per client and place (`google_photos_pulled_at`). The photo links come from Outscraper (`api/_outscraper.js`), which reads Google Maps for us, so there is no Google key. With no `OUTSCRAPER_API_KEY` it skips with the reason `no_outscraper_key`. Outscraper counts one record per photo and gives the first 500 free each month, so a pull of up to 42 photos (30 plus 12 the business posted) is the main cost to watch.
 - Photos reach a client's site through `/api/photo`, which only serves a photo that passed screening. A Google photo is never shown unless the screening really ran, so `ANTHROPIC_API_KEY` has to be set for them to appear.
 - Stock photos are never used. A client with no usable photos gets a site with no gallery.
 
@@ -98,7 +98,7 @@ So nobody who already left a review gets asked again.
 `/welcome` is where Stripe sends a buyer after payment. Each payment link's confirmation address has to be `https://buildboosters.com/welcome?session_id={CHECKOUT_SESSION_ID}`, so the page can tell who just paid. With that, the page asks for the texting registration details first: whether they have an EIN, legal name, business type, EIN and the street address on their IRS letter. Without it, or on a plan tagged `website`, the page shows the plain "check your phone" message. `/welcome?sample=1` shows the form and saves nothing.
 
 - `src/pages/welcome.html` and `assets/js/welcome.js` are the page.
-- `assets/js/address-lookup.js` is the address picker, shared with `/start`. It calls `/api/address`, which looks the address up through Google Maps with the same `GOOGLE_PLACES_KEY` as the business lookup, and turns away P.O. boxes. Switch on the Address Validation API for that key in Google Cloud to also catch rented mailboxes; the picker works without it.
+- `assets/js/address-lookup.js` is the address picker, shared with `/start`. It calls `/api/address`, which suggests addresses through Google Places and needs a `GOOGLE_PLACES_KEY`. There is no Google key set up, so the picker is off and the page falls back to a typed address; P.O. boxes and rented mailboxes (PMB) are still turned away by pattern, and `/api/business-lookup?address=` checks that the street address exists with the free US Census geocoder.
 - The address is saved in the client's answers as `a2p_address`, `a2p_street`, `a2p_unit`, `a2p_city`, `a2p_state`, `a2p_zip` and `a2p_address_check` (`ok`, `mailbox_store` or `typed`).
 
 ## After a job is finished
