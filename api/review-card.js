@@ -54,6 +54,9 @@ const LOOKS = {
   earthy: { main: '#2D5F4A', accent: '#C45D3E', bg: '#FFFBF5', fg: '#2A2520', muted: '#7D6E63', body: `"Source Sans 3", ${SANS}`, head: 'Fraunces, Georgia, serif', headWeight: 800,
     wm: 'font-family: Fraunces, Georgia, serif; font-weight: 800;', wmScale: .95,
     fonts: 'Fraunces:wght@800&family=Source+Sans+3:wght@500;600' },
+  anchor: { main: '#0F1B2B', accent: '#D48400', bg: '#F9F8F5', fg: '#0B121D', muted: '#575E69', body: `Inter, ${SANS}`, head: `Montserrat, ${SANS}`, headWeight: 800,
+    wm: `font-family: Montserrat, ${SANS}; font-weight: 800; letter-spacing: -.01em;`, wmScale: .95,
+    fonts: 'Montserrat:wght@800&family=Inter:wght@500;600' },
 };
 
 // The trade emblems from the client template (src/components/Icons.js). A client with no logo of

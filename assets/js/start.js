@@ -16,7 +16,8 @@
     ['bold', 'Bold', 'Dark and modern', '#16191d', '#ff6a13', '/demo-bold'],
     ['freeze', 'Freeze', 'Elegant and airy', '#1E293B', '#4A7CBA', '/demo-luxe'],
     ['edge', 'Edge', 'Sleek and minimal', '#111827', '#4A7CBA', '/demo-edge'],
-    ['earthy', 'Earthy', 'Warm and natural', '#2D5F4A', '#C45D3E', '/demo-earthy']
+    ['earthy', 'Earthy', 'Warm and natural', '#2D5F4A', '#C45D3E', '/demo-earthy'],
+    ['anchor', 'Anchor', 'Navy and amber, steady', '#0F1B2B', '#D48400', '/demo-anchor']
   ];
   var BADGES = ['Women owned', 'Veteran owned', 'Family owned', 'Licensed and insured', 'Free estimates', 'Se habla español'];
   var SAMPLE = {
