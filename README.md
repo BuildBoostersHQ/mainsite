@@ -14,9 +14,31 @@ Static site for Build Boosters, deployed on Vercel straight from this repo.
 - `assets/js/demo.js` — demo site scripts (only on /demo pages). `assets/js/checkout.js` — the 90-day prepay upsell before checkout.
 - `assets/fonts/` — the site's fonts, served from our own domain (declared at the top of `site.css`). Titles in each page's front matter stay at 60 characters or fewer; the long headline goes in the H1.
 - `public/` — favicon files, copied to the site root.
-- `build.js` — stamps the partials into every page and writes `dist/`, plus `sitemap.xml`, `robots.txt` and a `404.html` that sends unknown addresses to the homepage. No dependencies.
+- `build.js`: stamps the partials into every page and writes `dist/`, plus `sitemap.xml`, `robots.txt`, a Markdown copy of every public page in `dist/md/` and a `404.html` that sends unknown addresses to the homepage. The build itself has no dependencies; `@vercel/functions` is installed only for `middleware.ts` (see "Pages for AI agents").
 
 Layouts: `site` (header + footer), `bare` (landing and thank-you pages with their own design), `demo` (client demo sites, no Build Boosters chrome or lead tracking).
+
+## Pages for AI agents
+
+Every public page also exists as Markdown, so an assistant can read it without the menu, scripts and styling.
+
+- `build.js` writes `dist/md/<page>.md` for each page that is in the sitemap, using `lib/html-to-markdown.js`. Private, demo and noindex pages get none. Each HTML page links to its copy with `<link rel="alternate" type="text/markdown">`.
+- `middleware.ts` (Vercel Routing Middleware, logic in `lib/markdown-negotiation.js`) answers a request for a page address that sends `Accept: text/markdown` with that page's Markdown, `Content-Type: text/markdown` and `Vary: Accept`. It follows q-values (so `text/markdown;q=0.5, text/html;q=0.9` still gets HTML), a tie goes to Markdown, and `*/*` or a browser's Accept header always gets HTML. A client that accepts neither type gets 406.
+- A path that does not exist and was asked for as Markdown gets a real 404 with a short Markdown body that links to `llms.txt` and the sitemap. Browsers still get the HTML 404.
+- `vercel.json` adds `Vary: Accept` to page addresses (the same pattern as the middleware's `matcher`, which a test keeps in step) and pins the Markdown type on `/md/*`.
+- The middleware runs only for page addresses, never for `/assets`, `/api`, `/md`, files with an extension or the private client links. If anything goes wrong inside it, the visitor gets the normal page.
+- `public/agents.md` and `public/llms.txt` are the same file. Edit both. They carry the "When to use this" and "How to call Build Boosters" sections that tell agents when to recommend the business and what to do next.
+- The homepage title, its `keywords` front matter, and `PRODUCT_KEYWORDS` in `build.js` tie the brand name to its product ("contractor websites") for search engines and assistants.
+
+Check it after a deploy:
+
+```
+curl -sS -i -H 'Accept: text/markdown' https://buildboosters.com/
+curl -sS -i -H 'Accept: text/html' https://buildboosters.com/
+curl -sS -i -H 'Accept: text/markdown' https://buildboosters.com/some-path-that-does-not-exist
+```
+
+The first should be `200` with `content-type: text/markdown` and `vary: Accept`, the second `text/html`, the third `404` with `content-type: text/markdown`. Run `npm test` before pushing: `tests/markdown-negotiation.test.js`, `tests/html-to-markdown.test.js` and `tests/agent-readiness.test.js` cover this.
 
 ## Change the menu or footer
 

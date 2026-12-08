@@ -1,5 +1,11 @@
 {
   "name": "buildboosters-site",
   "private": true,
-  "scripts": { "build": "node build.js" }
+  "scripts": {
+    "build": "node build.js",
+    "test": "for f in tests/*.test.js; do node \"$f\" || exit 1; done"
+  },
+  "dependencies": {
+    "@vercel/functions": "^3.12.2"
+  }
 }
