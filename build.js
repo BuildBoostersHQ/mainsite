@@ -3,6 +3,7 @@
 // head tags and tracking live once in src/partials and are stamped into every page here.
 const fs = require('fs');
 const path = require('path');
+const { htmlToMarkdown } = require('./lib/html-to-markdown.js');
 
 const ROOT = __dirname;
 const SRC = path.join(ROOT, 'src');
@@ -68,6 +69,11 @@ const AREA_SERVED = [
 
 const PLANS = [['Essentials', 147], ['All In One', 279], ['Dominance', 497]];
 
+// What Build Boosters sells, in the words a contractor would search. These go on the business data for every page and into the
+// homepage keywords tag, so search engines and AI assistants can tie the brand name to the product.
+const PRODUCT_KEYWORDS = ['contractor websites', 'contractor website design', 'missed call text back', 'Google review requests',
+  'local SEO for contractors', 'Google Business Profile optimization'];
+
 // The same services listed on the Google Business Profile, so the two never drift apart.
 const SERVICES = ['Contractor Website Design', 'Website Design and Hosting', 'Local SEO for Contractors',
   'Google Business Profile Optimization', 'Reputation Management', 'Missed Call Text Back',
@@ -82,6 +88,8 @@ const ORG = { '@type': ['Organization', 'ProfessionalService'], '@id': ORG_ID, n
   founder: { '@id': PERSON_ID },
   image: SHARE_IMAGE,
   logo: { '@type': 'ImageObject', url: 'https://files.leadconnectorhq.com/file/6af6120d4a2360a4d7beffc8/bb-icon.png' },
+  keywords: PRODUCT_KEYWORDS.join(', '),
+  knowsAbout: PRODUCT_KEYWORDS,
   priceRange: '$147-$497 per month',
   telephone: '+1-786-933-8832',
   contactPoint: { '@type': 'ContactPoint', telephone: '+1-786-933-8832', contactType: 'customer service', areaServed: 'US', availableLanguage: 'English' },
@@ -156,6 +164,13 @@ function schema(name, fm, body, urlPath, inline) {
   if (fm.description) page.description = fm.description;
   if (name === 'about' || name === 'contact' || name === 'index') page['@type'] = ['WebPage', name === 'contact' ? 'ContactPage' : name === 'about' ? 'AboutPage' : 'CollectionPage'];
   nodes.push(page);
+
+  // The homepage names the main product, so the brand and the product are tied together in one place.
+  if (name === 'index' && !already.has('Service')) {
+    nodes.push({ '@type': 'Service', '@id': pageUrl + '#service', serviceType: 'Contractor website design',
+      name: 'Contractor websites and follow-up systems', provider: { '@id': ORG_ID }, mainEntityOfPage: { '@id': pageId },
+      areaServed: AREA_SERVED });
+  }
 
   if (name === 'pricing' && !already.has('Service')) {
     nodes.push({ '@type': 'Service', '@id': pageUrl + '#service', serviceType: 'Websites and marketing systems for contractors',
@@ -232,6 +247,9 @@ function collapseFaqs(body) {
     block.replace(/<div>\s*(<h3[^>]*>[\s\S]*?<\/h3>)([\s\S]*?)<\/div>/g, '<details><summary>$1</summary>$2</details>'));
 }
 
+// Pages that get a Markdown copy for agents: the public site pages. Private, demo and noindex pages do not.
+const hasMarkdown = (fm) => (fm.layout || 'site') !== 'demo' && !/noindex/.test(fm.robots || '') && fm.sitemap !== 'false';
+
 function render(name, fm, body) {
   const urlPath = name === 'index' ? '/' : '/' + name;
   const layout = fm.layout || 'site';
@@ -243,6 +261,8 @@ function render(name, fm, body) {
     .replace('{{description_tag}}', fm.description ? `<meta name="description" content="${esc(fm.description)}">\n` : '')
     .replace('{{og_description_tag}}', fm.description ? `<meta property="og:description" content="${esc(fm.description)}">\n` : '')
     .replace('{{robots_tag}}', fm.robots ? `<meta name="robots" content="${esc(fm.robots)}">\n` : '')
+    .replace('{{keywords_tag}}', fm.keywords ? `<meta name="keywords" content="${esc(fm.keywords)}">\n` : '')
+    .replace('{{markdown_tag}}', hasMarkdown(fm) ? `<link rel="alternate" type="text/markdown" href="/md/${name}.md">\n` : '')
     .replace(/{{path}}/g, urlPath);
   const year = String(new Date().getFullYear());
   let html = '<!doctype html>\n<html lang="en">\n<head>\n' + head;
@@ -411,11 +431,27 @@ function lastmod(name, body) {
   if (m) return m[1];
   try { return execSync(`git log -1 --format=%cs -- src/pages/${name}.html`, { cwd: ROOT, stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim() || ''; } catch (e) { return ''; }
 }
+// Markdown copy of a page for agents (served for Accept: text/markdown by middleware.ts, see lib/markdown-negotiation.js).
+function markdownPage(name, fm, content, pageUrl) {
+  const { title, markdown } = htmlToMarkdown(content, { site: SITE, pageUrl });
+  const heading = title || textOf(fm.title || name).replace(/\s*\|\s*Build Boosters\s*$/, '');
+  return [`# ${heading}`, fm.description ? `> ${fm.description}` : '', `Source: ${pageUrl}`, markdown,
+    '---\n\nBuild Boosters builds websites and follow-up systems for contractors. Call or text ' + PHONE + '. All pages: ' + SITE + '/llms.txt']
+    .filter(Boolean).join('\n\n') + '\n';
+}
+
+let mdCount = 0;
 const urls = [];
 for (const { name, fm, body } of pages) {
   const content = name === 'blog' ? blogIndex(body, posts) : addAuthor(body);
   const { html, urlPath, noindex } = render(name, fm, content);
   fs.writeFileSync(path.join(OUT, name + '.html'), sizeImages(linkPhone(labelTables(html))));
+  if (hasMarkdown(fm)) {
+    const md = markdownPage(name, fm, content, SITE + urlPath);
+    fs.mkdirSync(path.join(OUT, 'md'), { recursive: true });
+    fs.writeFileSync(path.join(OUT, 'md', name + '.md'), md);
+    mdCount++;
+  }
   if (!noindex && fm.sitemap !== 'false') urls.push([urlPath, lastmod(name, body)]);
 }
 // Prospect previews: prospects/<slug>.json becomes buildboosters.com/preview/<slug> (their default style)
@@ -473,4 +509,4 @@ fs.writeFileSync(path.join(OUT, 'sitemap.xml'),
   '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
   urls.map(([u, d]) => `  <url><loc>${SITE}${u}</loc>${d ? `<lastmod>${d}</lastmod>` : ''}</url>`).join('\n') + '\n</urlset>\n');
 fs.writeFileSync(path.join(OUT, 'robots.txt'), fs.readFileSync(path.join(SRC, 'robots.txt'), 'utf8'));
-console.log(`Built ${fs.readdirSync(OUT).filter((f) => f.endsWith('.html')).length} pages, ${urls.length} in the sitemap, ${posts.length} on the blog.`);
+console.log(`Built ${fs.readdirSync(OUT).filter((f) => f.endsWith('.html')).length} pages, ${urls.length} in the sitemap, ${posts.length} on the blog, ${mdCount} Markdown copies.`);
