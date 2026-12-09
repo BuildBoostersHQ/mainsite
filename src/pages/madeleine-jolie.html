@@ -37,6 +37,8 @@ nav: about
 .fp-cta small{color:rgba(255,255,255,.65);font-size:14px}
 .fp-list{margin:0 0 22px;padding-left:22px;display:grid;gap:10px;font-size:18px;line-height:1.55}
 .fp-list li::marker{color:var(--accent);font-weight:800}
+.fp-photo{margin:0;border-radius:24px;overflow:hidden;border:1px solid var(--line)}.fp-photo img{display:block;width:100%;height:auto}.fp-photo figcaption{padding:10px 16px;font-size:14px;color:var(--muted);background:var(--soft)}.fp-meet{display:grid;grid-template-columns:1fr minmax(0,340px);gap:48px;align-items:center}.fp-speak{margin:0 0 28px;max-width:520px}
+@media (max-width:860px){.fp-meet{grid-template-columns:1fr;gap:28px}.fp-meet .fp-photo{max-width:340px}}
 @media (max-width:860px){.fp-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.fp-bel,.fp-rev{grid-template-columns:1fr}.fp-time li{grid-template-columns:1fr;gap:8px}}
 @media (max-width:520px){.fp-stats{grid-template-columns:1fr}}
 </style>
@@ -44,8 +46,11 @@ nav: about
 <section class="phero" style="--pimg:url('https://files.leadconnectorhq.com/file/6af51a6fa0f7dd9c0a8fd828/bb-t-remodeling.webp')"><div class="wrap"><span class="crumb">Meet the founder</span><h1>From 32 million TikTok views to building technology for the trades.</h1><p>I'm Madeleine Jolie. I've built software, grown businesses, worked behind the scenes at some of the world's most recognizable organizations, and seen firsthand how unnecessarily complicated marketing technology can be.</p><p><b>Now I'm doing something about it.</b></p></div></section>
 
 <section class="block"><div class="wrap">
+<div class="fp-meet"><div>
 <span class="eyebrow">Previous professional experience</span>
 <h2 class="h2">Meet the woman behind Build Boosters</h2>
+</div>
+<figure class="fp-photo"><img src="/images/madeleine-jolie-portrait-miami-brickell.jpg" width="1000" height="1333" alt="Madeleine Jolie, founder of Build Boosters, in front of the Brickell skyline in Miami" loading="lazy"></figure></div>
 <div class="fp-stats">
 <div class="fp-stat"><b>32.6M+</b><span>Organic content views</span></div>
 <div class="fp-stat"><b>1,455%</b><span>Trial growth for a former affiliate partner</span></div>
@@ -125,6 +130,7 @@ nav: about
 <span class="eyebrow">Media, speaking and interviews</span>
 <h2 class="h2">Let's talk about technology without making it boring.</h2>
 <p>I'm available for interviews, podcasts, industry panels, speaking engagements and expert commentary.</p>
+<figure class="fp-photo fp-speak"><img src="/images/madeleine-jolie-speaking-scale-with-stability-summit.jpg" width="842" height="877" alt="Madeleine Jolie speaking on stage at the Scale With Stability Summit" loading="lazy"></figure>
 <p><b>I speak about:</b></p>
 <ul class="fp-list">
 <li>Making sophisticated technology accessible to everyday business owners.</li>
