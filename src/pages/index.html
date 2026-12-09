@@ -116,17 +116,17 @@ description: We help customers find you on Google, build you a website they can 
 .pack li.you b{background:var(--accent);color:var(--accent-ink)}
 .mapc figcaption{font-size:13px;color:var(--muted);line-height:1.5}
 @media (prefers-reduced-motion:reduce){.mapc .pulse{animation:none}}
-.proof{background:#fff}
+.proof{background:var(--bg)}
 .proof .wrap{display:grid;grid-template-columns:.8fr 1.2fr;gap:48px;align-items:center;padding-block:72px}
 .gbadge{display:grid;gap:10px;justify-items:start}
 .gbadge .stars{display:flex;gap:4px;color:#f5a623}
 .gbadge .stars svg{width:30px;height:30px;fill:currentColor}
-.gbadge .score{font:800 clamp(44px,6vw,64px)/1 var(--cond);color:var(--main);letter-spacing:.01em}
+.gbadge .score{font:800 clamp(44px,6vw,64px)/1 var(--cond);color:var(--fg);letter-spacing:.01em}
 .gbadge .count{margin:0;font-weight:700;font-size:15px;color:var(--muted)}
-.gbadge a{font-weight:700;font-size:14.5px;text-decoration:underline;color:var(--main)}
+.gbadge a{font-weight:700;font-size:14.5px;text-decoration:underline;color:var(--fg)}
 .rq{margin:0;background:var(--soft);border:1px solid var(--line);border-radius:24px;padding:34px 36px;display:grid;gap:18px}
-.rq blockquote{margin:0;font-size:17px;line-height:1.6;color:var(--main)}
-.rq figcaption{display:grid;gap:2px;font-weight:700;font-size:15px}
+.rq blockquote{margin:0;font-size:17px;line-height:1.6;color:var(--fg)}
+.rq figcaption{display:grid;gap:2px;font-weight:700;font-size:15px;color:var(--fg)}
 .rq figcaption small{font-weight:500;color:var(--muted);font-size:13.5px}
 @media (max-width:820px){.proof .wrap{grid-template-columns:1fr;gap:28px;padding-block:52px}.rq{padding:26px 22px}}
 </style>
@@ -172,19 +172,6 @@ description: We help customers find you on Google, build you a website they can 
 <span>No contracts</span>
 </div></div>
 
-<section class="proof" id="reviews"><div class="wrap">
-<div class="gbadge">
-<span class="eyebrow">Rated on Google</span>
-<div class="stars" role="img" aria-label="5 out of 5 stars"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.95 6.2 6.8.85-5 4.7 1.3 6.75L12 17.6l-6.05 3.4 1.3-6.75-5-4.7 6.8-.85z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.95 6.2 6.8.85-5 4.7 1.3 6.75L12 17.6l-6.05 3.4 1.3-6.75-5-4.7 6.8-.85z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.95 6.2 6.8.85-5 4.7 1.3 6.75L12 17.6l-6.05 3.4 1.3-6.75-5-4.7 6.8-.85z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.95 6.2 6.8.85-5 4.7 1.3 6.75L12 17.6l-6.05 3.4 1.3-6.75-5-4.7 6.8-.85z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.95 6.2 6.8.85-5 4.7 1.3 6.75L12 17.6l-6.05 3.4 1.3-6.75-5-4.7 6.8-.85z"/></svg></div>
-<div class="score">5.0</div>
-<p class="count">Our Google rating</p>
-<a href="https://search.google.com/local/reviews?placeid=ChIJr2renhhtzwgRBxcH1tYVRsY" target="_blank" rel="noopener">See it on Google</a>
-</div>
-<figure class="rq">
-<blockquote>&ldquo;We have tried other agencies before, but never had it work - Maddie reached out to us and I was hesitant at first but it&rsquo;s been a total game changer for us! We are no longer missing calls, or texts for help because I&rsquo;m out on the job or the team in the office is overwhelmed. She came up with some great ways to market our services so we can grow the business. Glad I took the leap and trusted her and the process she has, really changed the way I look at how I run my business and present our services to our clients. I really liked that she took the time to understand my business instead of just focusing on making the page look good. She&rsquo;s really easy to work with and knows her stuff.&rdquo;</blockquote>
-<figcaption>Devon Rai<small>Google review, December 2026</small></figcaption>
-</figure>
-</div></section>
 
 <section class="handsoff"><div class="wrap">
 <div><span class="eyebrow">You can relax</span><h2 class="h2">You do the jobs. We do the rest.</h2><p>We build your website, set up your tools and keep them running. You don't have to learn a new marketing app. You just answer your customers.</p></div>
@@ -414,6 +401,19 @@ description: We help customers find you on Google, build you a website they can 
 <div class="faqs"><div><h3>How much does it cost?</h3><p>Essentials is $147 a month. It helps you win the job with a great website, a text back to missed calls and review requests. All In One is $279 a month. It also follows up on quotes, brings back old customers, takes care of your reviews and asks for referrals. Dominance is $497 a month. It adds ongoing local marketing so more customers find you. If you pay monthly, there is a one-time $297 setup fee. If you pay every 3 months or once a year, there is no setup fee. You can see every plan on our <a href='/pricing' style='text-decoration:underline'>pricing page</a>.</p></div><div><h3>Why does it cost so little?</h3><p>We build every site the same tested way, and we use software for the work other agencies bill by the hour. So we don't need to charge you thousands up front. We want you to keep the system for years.</p></div><div><h3>Is there a contract?</h3><p>No. Every plan is month to month, and setup is included. You can move up or down to another plan any time.</p></div><div><h3>What happens if I cancel?</h3><p>Tell us and your plan ends when the month you paid for is over. Your web address is in your business name, so we give it to you and you keep it.</p></div><div><h3>Is there a guarantee?</h3><p>If the All In One plan isn't right for you in the first 30 days, we give you all your money back.</p></div><div><h3>My work comes from word of mouth. Why do I need this?</h3><p>Word of mouth is the best kind of work. Still, a lot of those people look you up before they call. When they search your name, they should see a real website and fresh reviews. If you miss their call, a quick text keeps the job from going to someone else.</p></div><div><h3>When will I start seeing results?</h3><p>Your website and your texts start working the day you launch, so missed calls get a text from day one. Moving up on Google takes longer. Nobody can honestly promise you a spot on Google, so we won't.</p></div><div><h3>I've been burned by an agency before. Why is this different?</h3><p>You see your website before you pay. Our prices are on the site for anyone to read. There is no contract. If it isn't working, you can leave and take your web address with you.</p></div><div><h3>I already have a website. Can you work with it?</h3><p>We build you a new site and point your web address at it. Your customers find you at the same address.</p></div><div><h3>Will the texts sound like a robot?</h3><p>No. They sound like you and use your business name. You can read and change every message before it goes out. When a customer texts back, it shows up in your inbox and you can answer it yourself.</p></div><div><h3>Can I keep my business phone number?</h3><p>Yes. The text to missed calls and the spam call blocker both work with the number your customers already know.</p></div><div><h3>Do I need to know anything technical?</h3><p>No. We set it all up and keep it running. If you want a change, text us and we do it within 72 hours.</p></div><div><h3>Do you work with my trade?</h3><p>We work with roofers, plumbers, HVAC companies, electricians, remodelers, landscapers, painters, pressure washers, handymen and general contractors. If your customers find you in your town, this fits your business.</p></div><div><h3>What timeframe can I expect for a new site?</h3><p>Your website takes 2 to 5 days and the whole system takes 7 to 10 days. We start the clock when you send your logo, your photos and your business details.</p></div></div>
 </div></section>
 
+<section class="proof" id="reviews"><div class="wrap">
+<div class="gbadge">
+<span class="eyebrow">Rated on Google</span>
+<div class="stars" role="img" aria-label="5 out of 5 stars"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.95 6.2 6.8.85-5 4.7 1.3 6.75L12 17.6l-6.05 3.4 1.3-6.75-5-4.7 6.8-.85z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.95 6.2 6.8.85-5 4.7 1.3 6.75L12 17.6l-6.05 3.4 1.3-6.75-5-4.7 6.8-.85z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.95 6.2 6.8.85-5 4.7 1.3 6.75L12 17.6l-6.05 3.4 1.3-6.75-5-4.7 6.8-.85z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.95 6.2 6.8.85-5 4.7 1.3 6.75L12 17.6l-6.05 3.4 1.3-6.75-5-4.7 6.8-.85z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.95 6.2 6.8.85-5 4.7 1.3 6.75L12 17.6l-6.05 3.4 1.3-6.75-5-4.7 6.8-.85z"/></svg></div>
+<div class="score">5.0</div>
+<p class="count">Our Google rating</p>
+<a href="https://search.google.com/local/reviews?placeid=ChIJr2renhhtzwgRBxcH1tYVRsY" target="_blank" rel="noopener">See it on Google</a>
+</div>
+<figure class="rq">
+<blockquote>&ldquo;We have tried other agencies before, but never had it work - Maddie reached out to us and I was hesitant at first but it&rsquo;s been a total game changer for us! We are no longer missing calls, or texts for help because I&rsquo;m out on the job or the team in the office is overwhelmed. She came up with some great ways to market our services so we can grow the business. Glad I took the leap and trusted her and the process she has, really changed the way I look at how I run my business and present our services to our clients. I really liked that she took the time to understand my business instead of just focusing on making the page look good. She&rsquo;s really easy to work with and knows her stuff.&rdquo;</blockquote>
+<figcaption>Devon Rai<small>Google review, December 2026</small></figcaption>
+</figure>
+</div></section>
 <section class="block alt" id="contact"><div class="wrap contact">
 <div class="info">
 <span class="eyebrow">Let's talk</span>
