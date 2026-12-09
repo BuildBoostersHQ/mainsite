@@ -310,7 +310,7 @@ const IMG_SIZE = { 'bb-t-roofing.webp': [1280, 720], 'bb-t-remodeling.webp': [64
 function sizeImages(html) {
   return html.replace(/<img\b[^>]*>/g, (tag) => {
     if (/\swidth=/.test(tag)) return tag;
-    const size = IMG_SIZE[((tag.match(/\ssrc="[^"]*\/([^"\/?]+)"/) || [])[1])];
+    const size = IMG_SIZE[((tag.match(/\ssrc="[^"]*\/([^"\/?]+)"/) || [])[1])] || (/\ssrc="https:\/\/images\.unsplash\.com\//.test(tag) ? [1280, 720] : null);
     return size ? tag.replace(/^<img/, `<img width="${size[0]}" height="${size[1]}"`) : tag;
   });
 }
@@ -351,7 +351,7 @@ function postInfo(name, body) {
 const ALT = { remodeling: 'Kitchen remodeling contractor at work', roofing: 'Roofing contractor installing shingles', plumbing: 'Plumber repairing pipes under a sink', hvac: 'HVAC technician servicing an AC unit', electrical: 'Electrician working on an electrical panel', handyman: 'Handyman doing home repairs', landscaping: 'Landscaper maintaining a lawn and garden', painting: 'House painter painting a wall', pressure: 'Pressure washing a driveway' };
 const card = (p) => {
   const k = (p.image.match(/bb-t-([a-z0-9]+)\./) || [])[1];
-  return `<a class="bb-card" href="${p.href}"><img src="${p.image}" alt="${ALT[k] || ''}" loading="lazy"><div><small>${p.kind === 'city' ? 'Local' : p.cat}</small><h3>${p.title}</h3><p>${p.desc}</p><span class="rd">${p.read} &#x2192;</span></div></a>`;
+  return `<a class="bb-card" href="${p.href}"><img src="${p.image}" alt="${ALT[k] || p.title.replace(/"/g, '&quot;')}" loading="lazy"><div><small>${p.kind === 'city' ? 'Local' : p.cat}</small><h3>${p.title}</h3><p>${p.desc}</p><span class="rd">${p.read} &#x2192;</span></div></a>`;
 };
 const CATS = [
   ['Websites', /^websites?$/i], ['Reviews', /^reviews?$/i], ['Lead follow-up', /follow-up|follow up/i], ['Local SEO', /local seo/i],
