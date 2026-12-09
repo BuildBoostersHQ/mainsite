@@ -377,3 +377,12 @@ footer .what{flex-basis:100%}
 .howwe.three{grid-template-columns:repeat(3,1fr)}
 @media (max-width:860px){.howwe.three{grid-template-columns:1fr}}
 .values .val a{color:inherit;font-weight:700}
+
+/* Help center, status, feature requests, referral program */
+.hc-prose{max-width:760px}.hc-prose h2{font-size:clamp(22px,2.4vw,28px);font-weight:800;letter-spacing:-.02em;line-height:1.25;margin:34px 0 12px}.hc-prose p,.hc-prose li{font-size:18px;line-height:1.7}.hc-prose p{margin:0 0 16px}.hc-prose ol,.hc-prose ul{margin:0 0 18px;padding-left:24px;display:grid;gap:8px}.hc-prose li::marker{color:var(--accent);font-weight:800}
+.hc-back{display:inline-block;margin-bottom:20px;font-weight:700;color:var(--muted)}
+.hc-help{margin-top:40px;padding:24px 26px;border:1px solid var(--line);border-radius:18px;background:var(--soft)}.hc-help p{margin:0}
+.hc-cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;margin-top:30px}.hc-cat{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:26px 24px}.hc-cat h2{margin:0 0 14px;font-size:21px;font-weight:800;letter-spacing:-.01em}.hc-cat ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}.hc-cat a{font-weight:700;font-size:17px;line-height:1.4}
+.hc-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;margin-top:30px}.hc-card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:26px 24px;display:grid;gap:8px;align-content:start}.hc-card h3{margin:0;font-size:20px;font-weight:800;letter-spacing:-.01em}.hc-card p{margin:0;color:var(--muted);line-height:1.6}
+.hc-stat{display:grid;gap:14px;margin-top:28px}.hc-row{display:grid;grid-template-columns:1fr auto;gap:12px 24px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px 22px}.hc-row b{font-size:18px}.hc-row small{display:block;color:var(--muted);font-size:15px;margin-top:3px}.hc-pill{font:800 13px/1 var(--cond);letter-spacing:.12em;text-transform:uppercase;padding:8px 12px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}.hc-pill[data-s=ok]{border-color:#1f9d55;color:#1f9d55}.hc-pill[data-s=bad]{border-color:#d33;color:#d33}
+@media (max-width:520px){.hc-row{grid-template-columns:1fr}}

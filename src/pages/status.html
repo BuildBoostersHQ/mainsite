@@ -1,0 +1,22 @@
+---
+layout: site
+title: System Status | Build Boosters
+description: Check whether Build Boosters and the services behind it are working, and how to reach us if something looks wrong.
+nav: about
+---
+<section class="phero" style="--pimg:url('https://files.leadconnectorhq.com/file/6af51a6fa0f7dd9c0a8fd828/bb-t-remodeling.webp')"><div class="wrap"><span class="crumb">System status</span><h1>Check the status of your systems.</h1><p>Live checks and links to the services your website and messaging run on.</p></div></section>
+<section class="block"><div class="wrap">
+<span class="eyebrow">System status</span>
+<h2 class="h2">Is something down?</h2>
+<p style="font-size:18px;line-height:1.7;max-width:62ch">Build Boosters runs on a few services. Their own status pages are the most accurate place to check. If everything looks fine and something still isn't working, call or text us.</p>
+<div class="hc-stat">
+<div class="hc-row"><div><b>Build Boosters website</b><small>buildboosters.com, checked from your browser right now</small></div><span class="hc-pill" id="st-site">Checking</span></div>
+<div class="hc-row"><div><b>Website hosting</b><small>Where your website lives</small></div><a href="https://www.vercel-status.com" target="_blank" rel="noopener">Vercel status</a></div>
+<div class="hc-row"><div><b>Texting, calls and inbox</b><small>Missed-call text-back, review requests and the LeadConnector app</small></div><a href="https://status.gohighlevel.com" target="_blank" rel="noopener">HighLevel status</a></div>
+<div class="hc-row"><div><b>Payments</b><small>Billing and checkout</small></div><a href="https://status.stripe.com" target="_blank" rel="noopener">Stripe status</a></div>
+</div>
+<div class="hc-help" style="max-width:760px"><p><b>Think it's something on our end?</b> Call or text <a href="tel:+17869338832">(786) 933-8832</a> or email <a href="mailto:hello@buildboosters.com">hello@buildboosters.com</a>. We answer fast.</p></div>
+<script>
+(function(){var el=document.getElementById('st-site');if(!el)return;fetch('/?status='+Date.now(),{cache:'no-store'}).then(function(r){if(r.ok){el.textContent='Responding';el.setAttribute('data-s','ok')}else{el.textContent='Problem';el.setAttribute('data-s','bad')}}).catch(function(){el.textContent='Not responding';el.setAttribute('data-s','bad')})})();
+</script>
+</div></section>
