@@ -58,6 +58,8 @@ const SAME_AS = [
   'https://github.com/BuildBoostersHQ',
   'https://share.google/522tsdPSO8uQWn11D',
   'https://www.youtube.com/@buildboosters',
+  'https://www.linkedin.com/company/buildboosters/',
+  'https://maps.app.goo.gl/xj8XWPaFrbnkiai79',
 ];
 
 // Kept in step with the service area set on the Google Business Profile, plus every city with its own page.
@@ -79,7 +81,7 @@ const SERVICES = ['Contractor Website Design', 'Website Design and Hosting', 'Lo
 const PERSON = { '@type': 'Person', '@id': PERSON_ID, name: 'Madeleine Jolie', url: SITE + '/madeleine-jolie',
   jobTitle: 'Founder and CEO', worksFor: { '@id': ORG_ID }, sameAs: ['https://www.linkedin.com/in/madeleinejolie/'] };
 
-const ORG = { '@type': ['Organization', 'ProfessionalService'], '@id': ORG_ID, name: 'Build Boosters', url: SITE + '/',
+const ORG = { '@type': ['Organization', 'ProfessionalService'], '@id': ORG_ID, name: 'Build Boosters', alternateName: ['BuildBoosters', 'buildboosters.com'], url: SITE + '/',
   slogan: 'Website Design & Marketing Systems For Contractors',
   description: 'Build Boosters builds websites and follow-up systems for contractors and home service businesses, with missed-call text back and automatic review requests.',
   founder: { '@id': PERSON_ID },
@@ -97,7 +99,7 @@ const ORG = { '@type': ['Organization', 'ProfessionalService'], '@id': ORG_ID, n
     itemListElement: SERVICES.map((s) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: s, provider: { '@id': ORG_ID } } })) },
 };
 
-const WEBSITE = { '@type': 'WebSite', '@id': SITE_ID, name: 'Build Boosters', url: SITE + '/',
+const WEBSITE = { '@type': 'WebSite', '@id': SITE_ID, name: 'Build Boosters', alternateName: ['BuildBoosters', 'buildboosters.com'], url: SITE + '/',
   publisher: { '@id': ORG_ID }, inLanguage: 'en-US' };
 
 const MONTH_NAMES = 'January February March April May June July August September October November December'.split(' ');
