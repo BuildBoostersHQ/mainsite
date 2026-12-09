@@ -45,6 +45,9 @@ function parse(file) {
 const ORG_ID = SITE + '/#org';
 const SITE_ID = SITE + '/#website';
 const PERSON_ID = SITE + '/#madeleine';
+// Posts default to Madeleine. A page can set "author: maya" in its front matter to be bylined to Maya instead.
+const MAYA = { '@type': 'Person', '@id': SITE + '/#maya', name: 'Maya', jobTitle: 'Local SEO and Reputation Management, Build Boosters', url: SITE + '/about#team', worksFor: { '@id': ORG_ID } };
+const authorRef = (fm) => (fm && fm.author === 'maya' ? MAYA : { '@id': PERSON_ID });
 const SHARE_IMAGE = 'https://files.leadconnectorhq.com/file/6af6120de2f577d4a30a6670/bb-share-image.png';
 
 // Profiles that prove this is the same business everywhere it appears. Only live, confirmed URLs go
@@ -126,11 +129,11 @@ function extractInline(body) {
 
 // Point an adopted node at the business and the person by @id, rather than letting it carry its own
 // half-filled copy of either, and give it an @id of its own so other nodes can reference it.
-function wire(node, pageUrl, pageId) {
+function wire(node, pageUrl, pageId, fm) {
   const t = [].concat(node['@type']);
   if (!node['@id']) node['@id'] = pageUrl + '#' + String(t[0]).toLowerCase();
   if (t.some((x) => x === 'BlogPosting' || x === 'Article' || x === 'Blog')) {
-    node.author = { '@id': PERSON_ID };
+    node.author = authorRef(fm);
     node.publisher = { '@id': ORG_ID };
     node.isPartOf = { '@id': pageId };
     if (!node.inLanguage) node.inLanguage = 'en-US';
@@ -147,7 +150,7 @@ function schema(name, fm, body, urlPath, inline) {
   const pageId = pageUrl + '#webpage';
   const pick = (re) => { const m = body.match(re); return m ? m[1].trim() : ''; };
   const heroImage = pick(/--pimg:url\('([^']+)'\)/) || SHARE_IMAGE;
-  const adopted = (inline || []).map((n) => wire(n, pageUrl, pageId));
+  const adopted = (inline || []).map((n) => wire(n, pageUrl, pageId, fm));
   const already = new Set(adopted.flatMap((n) => [].concat(n["@type"])));
   const nodes = [ORG, PERSON, WEBSITE];
 
@@ -189,7 +192,7 @@ function schema(name, fm, body, urlPath, inline) {
     const published = isoDate(meta.replace(/Updated [A-Z][a-z]+ \d{1,2}, \d{4}/, ''));
     const article = { '@type': 'BlogPosting', '@id': pageUrl + '#article',
       headline: textOf(pick(/<h1>([\s\S]*?)<\/h1>/)).slice(0, 110),
-      description: fm.description || '', image: heroImage, author: { '@id': PERSON_ID },
+      description: fm.description || '', image: heroImage, author: authorRef(fm),
       publisher: { '@id': ORG_ID }, mainEntityOfPage: { '@id': pageId }, isPartOf: { '@id': pageId }, inLanguage: 'en-US' };
     if (published) article.datePublished = published;
     if (updated || published) article.dateModified = updated || published;
@@ -378,8 +381,13 @@ function blogIndex(body, posts) {
 // Author box under every blog post, and a link from the byline to the author page.
 const AUTHOR_URL = '/madeleine-jolie';
 const AUTHOR_BOX = '<aside class="bb-author" aria-label="About the author"><span class="av"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18"/><path d="M5 20V10l7-6 7 6v10"/><path d="M9 15l3-3 3 3"/><path d="M12 12v8"/></svg></span><div><h3>Written by <a href="' + AUTHOR_URL + '">Madeleine Jolie</a></h3><p>Maddie is the founder of Build Boosters, which builds websites and follow-up systems for contractors. Before starting it, she worked at GoHighLevel with the agency owners who set up these systems for small businesses.</p></div></aside>';
-function addAuthor(body) {
+const MAYA_BOX = '<aside class="bb-author" aria-label="About the author"><span class="av"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18"/><path d="M5 20V10l7-6 7 6v10"/><path d="M9 15l3-3 3 3"/><path d="M12 12v8"/></svg></span><div><h3>Written by <a href="/about#team">Maya</a></h3><p>Maya handles local SEO and reputation management at Build Boosters. <a href="/about#team">Meet the team</a>.</p></div></aside>';
+function addAuthor(body, fm) {
   if (!/<span class="crumb"><a href="\/blog"/.test(body) || !/class="bb-meta"/.test(body)) return body;
+  if (fm && fm.author === 'maya') {
+    body = body.replace('<span>By <b>Madeleine Jolie</b></span>', '<span>By <a href="/about#team" style="color:inherit"><b>Maya</b></a></span>');
+    return body.replace('</article>', '</article>' + MAYA_BOX);
+  }
   body = body.replace('<span>By <b>Madeleine Jolie</b></span>', `<span>By <a href="${AUTHOR_URL}" style="color:inherit"><b>Madeleine Jolie</b></a></span>`);
   body = body.replace('</article>', '</article>' + AUTHOR_BOX);
   return body.replace(/"author": \{"@type": "Person", "name": "Madeleine Jolie"\}/, `"author": {"@type": "Person", "name": "Madeleine Jolie", "url": "${SITE}${AUTHOR_URL}", "jobTitle": "Founder and CEO, Build Boosters"}`);
@@ -413,7 +421,7 @@ function lastmod(name, body) {
 }
 const urls = [];
 for (const { name, fm, body } of pages) {
-  const content = name === 'blog' ? blogIndex(body, posts) : addAuthor(body);
+  const content = name === 'blog' ? blogIndex(body, posts) : addAuthor(body, fm);
   const { html, urlPath, noindex } = render(name, fm, content);
   fs.writeFileSync(path.join(OUT, name + '.html'), sizeImages(linkPhone(labelTables(html))));
   if (!noindex && fm.sitemap !== 'false') urls.push([urlPath, lastmod(name, body)]);
