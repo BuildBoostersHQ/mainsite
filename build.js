@@ -91,6 +91,7 @@ const ORG = { '@type': ['Organization', 'ProfessionalService'], '@id': ORG_ID, n
   telephone: '+1-786-933-8832',
   contactPoint: { '@type': 'ContactPoint', telephone: '+1-786-933-8832', contactType: 'customer service', areaServed: 'US', availableLanguage: 'English' },
   sameAs: SAME_AS,
+  hasMap: 'https://maps.app.goo.gl/xj8XWPaFrbnkiai79',
   address: { '@type': 'PostalAddress', streetAddress: '82 NE 191st St, PMB 383218', addressLocality: 'Miami', addressRegion: 'FL', postalCode: '33179', addressCountry: 'US' },
   areaServed: AREA_SERVED,
   openingHoursSpecification: [{ '@type': 'OpeningHoursSpecification',
