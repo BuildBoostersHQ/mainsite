@@ -47,7 +47,7 @@ const SITE_ID = SITE + '/#website';
 const PERSON_ID = SITE + '/#madeleine';
 // Posts default to Madeleine. A page can set "author: maya" in its front matter to be bylined to Maya instead.
 const MAYA = { '@type': 'Person', '@id': SITE + '/#maya', name: 'Maya', jobTitle: 'Local SEO and Reputation Management, Build Boosters', url: SITE + '/about#team', worksFor: { '@id': ORG_ID } };
-const authorRef = (fm) => (fm && fm.author === 'maya' ? MAYA : { '@id': PERSON_ID });
+const authorRef = (fm) => (fm && fm.author === 'maya' ? MAYA : { '@type': 'Person', '@id': PERSON_ID, name: FULL_NAME, alternateName: 'Madeleine Jolie', url: SITE + '/madeleine-jolie' });
 const SHARE_IMAGE = 'https://files.leadconnectorhq.com/file/6af6120de2f577d4a30a6670/bb-share-image.png';
 
 // Profiles that prove this is the same business everywhere it appears. Only live, confirmed URLs go
@@ -78,7 +78,11 @@ const SERVICES = ['Contractor Website Design', 'Website Design and Hosting', 'Lo
   'Google Business Profile Optimization', 'Reputation Management', 'Missed Call Text Back',
   'Automatic Review Requests', 'Blog Writing for Contractors', 'Website Maintenance'];
 
-const PERSON = { '@type': 'Person', '@id': PERSON_ID, name: 'Madeleine Jolie', url: SITE + '/madeleine-jolie',
+// Page text says "Madeleine Jolie". The data behind it carries the full legal name, so search engines can tell her apart
+// from other people called Madeleine Jolie.
+const FULL_NAME = 'Madeleine Jolie Stonbely';
+const PERSON = { '@type': 'Person', '@id': PERSON_ID, name: FULL_NAME, alternateName: ['Madeleine Jolie'],
+  givenName: 'Madeleine', additionalName: 'Jolie', familyName: 'Stonbely', url: SITE + '/madeleine-jolie',
   jobTitle: 'Founder and CEO', worksFor: { '@id': ORG_ID }, sameAs: ['https://www.linkedin.com/in/madeleinejolie/'] };
 
 const ORG = { '@type': ['Organization', 'ProfessionalService'], '@id': ORG_ID, name: 'Build Boosters', alternateName: ['BuildBoosters', 'buildboosters.com'], url: SITE + '/',
@@ -267,6 +271,9 @@ function render(name, fm, body) {
   // Pages that handle private client details (onboarding) set tracking: false, so no analytics, pixel or
   // session recording runs on them and their private links are never sent to those tools.
   const track = fm.tracking !== 'false';
+  // Blog posts name their author in a meta tag too.
+  const isPost = /<span class="crumb"><a href="\/blog"/.test(body) && /class="bb-meta"/.test(body);
+  if (isPost) html += `<meta name="author" content="${fm.author === 'maya' ? 'Maya' : FULL_NAME}">\n`;
   html += (track ? partial.tracking : '') + '</head>\n<body>\n';
   if (chat) html += CHAT_SCRIPT;
 
@@ -393,7 +400,7 @@ function addAuthor(body, fm) {
   }
   body = body.replace('<span>By <b>Madeleine Jolie</b></span>', `<span>By <a href="${AUTHOR_URL}" style="color:inherit"><b>Madeleine Jolie</b></a></span>`);
   body = body.replace('</article>', '</article>' + AUTHOR_BOX);
-  return body.replace(/"author": \{"@type": "Person", "name": "Madeleine Jolie"\}/, `"author": {"@type": "Person", "name": "Madeleine Jolie", "url": "${SITE}${AUTHOR_URL}", "jobTitle": "Founder and CEO, Build Boosters"}`);
+  return body.replace(/"author": \{"@type": "Person", "name": "Madeleine Jolie"\}/, `"author": {"@type": "Person", "name": "${FULL_NAME}", "alternateName": "Madeleine Jolie", "url": "${SITE}${AUTHOR_URL}", "jobTitle": "Founder and CEO, Build Boosters"}`);
 }
 
 
