@@ -20,13 +20,67 @@ const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').repl
 const FONTS = '<link rel="preload" as="font" type="font/woff2" href="/assets/fonts/plus-jakarta-sans.woff2" crossorigin>';
 const HOME_HERO = 'https://files.leadconnectorhq.com/file/6af51a70bd36322ae245d5a1/bb-hero.webp'; // same file as .hero-img in site.css
 const GHL_TRACKING = '<script src="https://api.buildboosters.com/js/external-tracking.js" data-tracking-id="tk_53b0e0def7d74d778248b3245d390098" defer></script>';
-// GHL chat widget. It goes in the <head> with preconnects so it starts loading with the page instead of after it,
-// and it fades in (see the chat-widget rule below) instead of popping in.
-const CHAT = '<link rel="preconnect" href="https://widgets.leadconnectorhq.com">\n<link rel="preconnect" href="https://services.leadconnectorhq.com">\n<link rel="preconnect" href="https://stcdn.leadconnectorhq.com">\n' +
-  '<style>chat-widget{animation:bb-chat-in .35s ease-out both}@keyframes bb-chat-in{from{opacity:0}to{opacity:1}}</style>\n' +
-  '<link rel="preload" as="script" href="https://widgets.leadconnectorhq.com/loader.js">\n';
-// The loader itself goes first thing in <body>, since it attaches the widget to the body.
-const CHAT_SCRIPT = '<script src="https://widgets.leadconnectorhq.com/loader.js" data-resources-url="https://widgets.leadconnectorhq.com/chat-widget/loader.js" data-widget-id="6af5385f12ff64e1d08966f2" async></script>\n';
+// GHL chat widget. It pulls about 360 KB, so it waits until the page has painted: it loads on the visitor's first
+// scroll, tap or key, or about 3 seconds after the page finishes loading (when the browser is idle), whichever comes
+// first. It fades in (see the chat-widget rule below) instead of popping in. Only DNS lookups are done up front.
+const CHAT = '<link rel="dns-prefetch" href="https://widgets.leadconnectorhq.com">\n' +
+  '<style>chat-widget{animation:bb-chat-in .35s ease-out both}@keyframes bb-chat-in{from{opacity:0}to{opacity:1}}</style>\n';
+// The loader goes first thing in <body>. It adds the widget's script to the body once one of the triggers fires.
+const CHAT_SCRIPT = '<script>(function(){var done=0,ev=["scroll","pointerdown","keydown","touchstart"],o={passive:true,capture:true};' +
+  'function go(){if(done)return;done=1;ev.forEach(function(e){removeEventListener(e,go,o)});' +
+  'var s=document.createElement("script");s.src="https://widgets.leadconnectorhq.com/loader.js";s.async=true;' +
+  's.setAttribute("data-resources-url","https://widgets.leadconnectorhq.com/chat-widget/loader.js");s.setAttribute("data-widget-id","6af5385f12ff64e1d08966f2");' +
+  'document.body.appendChild(s)}' +
+  'ev.forEach(function(e){addEventListener(e,go,o)});' +
+  'function later(){setTimeout(function(){window.requestIdleCallback?requestIdleCallback(go,{timeout:2000}):go()},3000)}' +
+  'if(document.readyState==="complete")later();else addEventListener("load",later)})();</script>\n';
+
+// Inner page heroes: pages write <section class="phero" style="--pimg:url('...')">, which CSS paints as a faded
+// background. The browser only finds a background late, so at build time the photo becomes a real <img> (first child
+// of the section, preloaded in the head) with the same faded look (.phero-img in site.css). Unsplash and Pexels photos
+// get smaller sizes for phones through srcset.
+const HERO_WIDTHS = [640, 960, 1280];
+function heroImage(body) {
+  const m = body.match(/<section class="phero" style="--pimg:url\('([^']+)'\)">/);
+  if (!m) return null;
+  const url = m[1].replace(/&amp;/g, '&');
+  const file = (url.match(/\/([^\/?]+)(?:\?|$)/) || [])[1] || '';
+  let size = IMG_SIZE[file] || null, srcset = '';
+  if (/^https:\/\/images\.unsplash\.com\//.test(url)) {
+    const w = +((url.match(/[?&]w=(\d+)/) || [])[1] || 1280), h = +((url.match(/[?&]h=(\d+)/) || [])[1] || 0);
+    size = [w, h || Math.round(w * 9 / 16)];
+    const at = (nw) => url.replace(/([?&])w=\d+/, `$1w=${nw}`).replace(/([?&])h=\d+/, `$1h=${Math.round(size[1] * nw / size[0])}`);
+    srcset = HERO_WIDTHS.filter((x) => x <= w).map((x) => `${at(x)} ${x}w`).join(', ');
+  } else if (/^https:\/\/images\.pexels\.com\//.test(url)) {
+    const w = +((url.match(/[?&]w=(\d+)/) || [])[1] || 1920);
+    if (/pexels-photo-7108785\./.test(url)) size = [w, Math.round(w * 2 / 3)];
+    const at = (nw) => url.replace(/([?&])w=\d+/, `$1w=${nw}`);
+    srcset = [...HERO_WIDTHS, w].filter((x, i, a) => x <= w && a.indexOf(x) === i).map((x) => `${at(x)} ${x}w`).join(', ');
+  }
+  const e = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+  const set = srcset ? ` srcset="${e(srcset)}" sizes="100vw"` : '';
+  const img = `<img class="phero-img" src="${e(url)}"${set} alt="" aria-hidden="true"${size ? ` width="${size[0]}" height="${size[1]}"` : ''} fetchpriority="high" decoding="async">`;
+  const preload = `<link rel="preload" as="image" href="${e(url)}"${srcset ? ` imagesrcset="${e(srcset)}" imagesizes="100vw"` : ''} fetchpriority="high">\n`;
+  return { tag: m[0], img, preload };
+}
+
+// Photos in public/images have a smaller WebP copy next to each JPG (same name, sized to about twice how wide it is
+// shown). Pages keep linking the .jpg, and the built page points at the .webp. The JPGs stay in place.
+const WEBP_COPIES = new Set(['madeleine-jolie-portrait-miami-brickell', 'madeleine-jolie-fifa-best-intern-award-gianni-infantino',
+  'madeleine-jolie-speaking-scale-with-stability-summit', 'old-school-carpet-wall-ad-brooklyn', 'team-dan', 'team-madeleine-floral', 'team-maya']);
+const useWebp = (html) => html.replace(/(<img\b[^>]*\ssrc=")\/images\/([a-z0-9-]+)\.jpg"/g, (m, pre, n) => (WEBP_COPIES.has(n) ? `${pre}/images/${n}.webp"` : m));
+
+// City pages (contractor-website-design-<city>) are service pages for an area, not blog posts. The page files keep
+// the "Blog · Marketing" crumb so they still list on /blog, and the visible crumb is rewritten here.
+const CITY_COUNTY = { miami: 'Miami-Dade County', 'fort-lauderdale': 'Broward County', 'west-palm-beach': 'Palm Beach County',
+  naples: 'Collier County', sarasota: 'Sarasota County', tampa: 'Hillsborough County', orlando: 'Orange County', jacksonville: 'Duval County' };
+const cityName = (slug) => slug.split('-').map((w) => w[0].toUpperCase() + w.slice(1)).join(' ');
+function cityCrumb(name, html) {
+  const c = name.match(/^contractor-website-design-(.+)$/);
+  if (!c) return html;
+  return html.replace(/<span class="crumb"><a href="\/blog"[^>]*>Blog<\/a>\s*(?:&#xb7;|·)\s*[^<]*<\/span>/,
+    `<span class="crumb"><a href="/" style="color:inherit">Home</a> &#xb7; <a href="/blog#areas" style="color:inherit">Areas we serve</a> &#xb7; ${cityName(c[1])}</span>`);
+}
 
 function parse(file) {
   const raw = fs.readFileSync(file, 'utf8');
@@ -97,6 +151,8 @@ const ORG = { '@type': ['Organization', 'ProfessionalService'], '@id': ORG_ID, n
   sameAs: SAME_AS,
   hasMap: 'https://maps.app.goo.gl/xj8XWPaFrbnkiai79',
   address: { '@type': 'PostalAddress', streetAddress: '82 NE 191st St, PMB 383218', addressLocality: 'Miami', addressRegion: 'FL', postalCode: '33179', addressCountry: 'US' },
+  // From the US Census geocoder for 82 NE 191st St, Miami, FL 33179.
+  geo: { '@type': 'GeoCoordinates', latitude: 25.9500, longitude: -80.2007 },
   areaServed: AREA_SERVED,
   openingHoursSpecification: [{ '@type': 'OpeningHoursSpecification',
     dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], opens: '08:00', closes: '20:00' }],
@@ -157,7 +213,10 @@ function schema(name, fm, body, urlPath, inline) {
   const pageId = pageUrl + '#webpage';
   const pick = (re) => { const m = body.match(re); return m ? m[1].trim() : ''; };
   const heroImage = pick(/--pimg:url\('([^']+)'\)/) || SHARE_IMAGE;
-  const adopted = (inline || []).map((n) => wire(n, pageUrl, pageId, fm));
+  const isCity = /^contractor-website-design-/.test(name);
+  // City pages are services, not articles, so any article data written into the page is dropped.
+  const adopted = (inline || []).filter((n) => !(isCity && [].concat(n['@type']).some((t) => t === 'BlogPosting' || t === 'Article')))
+    .map((n) => wire(n, pageUrl, pageId, fm));
   const already = new Set(adopted.flatMap((n) => [].concat(n["@type"])));
   const nodes = [ORG, PERSON, WEBSITE];
 
@@ -177,10 +236,15 @@ function schema(name, fm, body, urlPath, inline) {
   // One page per city we serve.
   const city = name.match(/^contractor-website-design-(.+)$/);
   if (city && !already.has('Service')) {
-    const c = city[1].split('-').map((w) => w[0].toUpperCase() + w.slice(1)).join(' ');
+    const c = cityName(city[1]);
+    const area = [{ '@type': 'City', name: `${c}, FL` }];
+    if (CITY_COUNTY[city[1]]) area.push({ '@type': 'AdministrativeArea', name: `${CITY_COUNTY[city[1]]}, FL` });
     nodes.push({ '@type': 'Service', '@id': pageUrl + '#service', serviceType: 'Contractor website design',
-      name: `Contractor websites in ${c}`, provider: { '@id': ORG_ID }, mainEntityOfPage: { '@id': pageId },
-      areaServed: { '@type': 'City', name: `${c}, FL` } });
+      name: `Contractor websites in ${c}`, description: fm.description || undefined, image: heroImage,
+      provider: { '@id': ORG_ID }, mainEntityOfPage: { '@id': pageId }, areaServed: area,
+      offers: PLANS.map(([n, p]) => ({ '@type': 'Offer', name: n, price: String(p), priceCurrency: 'USD',
+        priceSpecification: { '@type': 'UnitPriceSpecification', price: String(p), priceCurrency: 'USD', unitText: 'MONTH', referenceQuantity: { '@type': 'QuantitativeValue', value: 1, unitCode: 'MON' } },
+        availability: 'https://schema.org/InStock', url: SITE + '/pricing' })) });
   }
 
   // One page per trade. These had no data of their own before.
@@ -193,7 +257,7 @@ function schema(name, fm, body, urlPath, inline) {
   }
 
   // Blog posts: the byline already carries the author and the dates, so the article data is read from it.
-  if (!already.has('BlogPosting') && /<span class="crumb"><a href="\/blog"/.test(body) && /class="bb-meta"/.test(body)) {
+  if (!isCity && !already.has('BlogPosting') && /<span class="crumb"><a href="\/blog"/.test(body) && /class="bb-meta"/.test(body)) {
     const meta = pick(/<div class="bb-meta">([\s\S]*?)<\/div>/);
     const updated = isoDate((meta.match(/Updated ([A-Z][a-z]+ \d{1,2}, \d{4})/) || [])[1] || '');
     const published = isoDate(meta.replace(/Updated [A-Z][a-z]+ \d{1,2}, \d{4}/, ''));
@@ -217,7 +281,7 @@ function schema(name, fm, body, urlPath, inline) {
     if (/^contractor-website-design-/.test(name)) trail.push(['Areas we serve', SITE + '/blog#areas']);
     else if (/^websites-for-/.test(name)) trail.push(['Trades', SITE + '/#trades']);
     else if (/<span class="crumb"><a href="\/blog"/.test(body)) trail.push(['Blog', SITE + '/blog']);
-    trail.push([label || h1, pageUrl]);
+    trail.push([city ? cityName(city[1]) : label || h1, pageUrl]);
     nodes.push({ '@type': 'BreadcrumbList', '@id': pageUrl + '#breadcrumb',
       itemListElement: trail.map(([n, u], i) => ({ '@type': 'ListItem', position: i + 1, name: textOf(n), item: u })) });
     page.breadcrumb = { '@id': pageUrl + '#breadcrumb' };
@@ -261,6 +325,9 @@ function render(name, fm, body) {
   if (layout === 'site') html += FONTS + '\n<link rel="stylesheet" href="/assets/css/site.css">\n';
   // The hero photo is a CSS background, which the browser finds late. Preloading it gets the biggest thing on screen painted sooner.
   if (name === 'index') html += `<link rel="preload" as="image" href="${HOME_HERO}" fetchpriority="high">\n`;
+  // Inner page heroes become a real, preloaded <img> (see heroImage above).
+  const hero = layout === 'site' ? heroImage(body) : null;
+  if (hero) html += hero.preload;
   // Chat widget on every page except the client demo sites (and any page that sets chat: false).
   // A2P texting rules: the chat widget may not sit on a page that also has a form collecting a phone number
   // or SMS consent (contact, lead, landing or booking forms), so those pages are skipped automatically.
@@ -283,7 +350,9 @@ function render(name, fm, body) {
     header = header.replace(`<a href="${urlPath}">`, `<a href="${urlPath}" aria-current="page">`);
     let footer = partial.footer.replace('{{year}}', year);
   if (name === 'index') { header = header.replace(/href="\/#build"/g, 'href="#build"'); footer = footer.replace(/href="\/#build"/g, 'href="#build"'); }
-    html += header + '\n' + collapseFaqs(body) + '\n' + footer + '\n';
+    let main = collapseFaqs(body);
+    if (hero) main = main.replace(hero.tag, '<section class="phero">' + hero.img);
+    html += header + '\n' + cityCrumb(name, main) + '\n' + footer + '\n';
   } else {
     html += body + '\n';
   }
@@ -313,7 +382,8 @@ function linkPhone(html) {
 // loads and the page doesn't jump. Sizes are the files' actual pixels. Add a line here when a new image is uploaded.
 const IMG_SIZE = { 'bb-t-roofing.webp': [1280, 720], 'bb-t-remodeling.webp': [640, 480], 'bb-t-remodel2.webp': [480, 360], 'bb-t-hvac.webp': [800, 1000],
   'bb-t-landscaping.webp': [1280, 720], 'bb-t-painting.webp': [800, 1000], 'bb-t-plumbing.webp': [640, 480], 'bb-t-handyman.webp': [1280, 720],
-  'bb-client-mockup.webp': [792, 397], 'bb-t-pressure.webp': [1280, 720], 'bb-t-electrical.webp': [1280, 720] };
+  'bb-client-mockup.webp': [792, 397], 'bb-hero.webp': [1280, 720],
+  'madeleine-jolie-portrait-miami-brickell.jpg': [1000, 1333], 'team-dan.jpg': [720, 960], 'team-maya.jpg': [720, 960], 'bb-t-pressure.webp': [1280, 720], 'bb-t-electrical.webp': [1280, 720] };
 function sizeImages(html) {
   return html.replace(/<img\b[^>]*>/g, (tag) => {
     if (/\swidth=/.test(tag)) return tag;
@@ -390,7 +460,7 @@ function blogIndex(body, posts) {
 
 // Author box under every blog post, and a link from the byline to the author page.
 const AUTHOR_URL = '/madeleine-jolie';
-const AUTHOR_BOX = '<aside class="bb-author" aria-label="About the author"><span class="av"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18"/><path d="M5 20V10l7-6 7 6v10"/><path d="M9 15l3-3 3 3"/><path d="M12 12v8"/></svg></span><div><h3>Written by <a href="' + AUTHOR_URL + '">Madeleine Jolie</a></h3><p>Maddie is the founder of Build Boosters, which builds websites and follow-up systems for contractors. Before starting it, she worked at GoHighLevel with the agency owners who set up these systems for small businesses.</p></div></aside>';
+const AUTHOR_BOX = '<aside class="bb-author" aria-label="About the author"><span class="av"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18"/><path d="M5 20V10l7-6 7 6v10"/><path d="M9 15l3-3 3 3"/><path d="M12 12v8"/></svg></span><div><h3>Written by <a href="' + AUTHOR_URL + '">Madeleine Jolie</a></h3><p>Maddie is the founder of Build Boosters, which builds websites and follow-up systems for contractors. Before starting it, she worked at GoHighLevel with the agency owners who set up these systems for small businesses. You can <a href="/about">meet the rest of the Build Boosters team</a> on our About page.</p></div></aside>';
 const MAYA_BOX = '<aside class="bb-author" aria-label="About the author"><span class="av"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18"/><path d="M5 20V10l7-6 7 6v10"/><path d="M9 15l3-3 3 3"/><path d="M12 12v8"/></svg></span><div><h3>Written by <a href="/about#team">Maya</a></h3><p>Maya handles local SEO and reputation management at Build Boosters. <a href="/about#team">Meet the team</a>.</p></div></aside>';
 function addAuthor(body, fm) {
   if (!/<span class="crumb"><a href="\/blog"/.test(body) || !/class="bb-meta"/.test(body)) return body;
@@ -433,7 +503,7 @@ const urls = [];
 for (const { name, fm, body } of pages) {
   const content = name === 'blog' ? blogIndex(body, posts) : addAuthor(body, fm);
   const { html, urlPath, noindex } = render(name, fm, content);
-  fs.writeFileSync(path.join(OUT, name + '.html'), sizeImages(linkPhone(labelTables(html))));
+  fs.writeFileSync(path.join(OUT, name + '.html'), useWebp(sizeImages(linkPhone(labelTables(html)))));
   if (!noindex && fm.sitemap !== 'false') urls.push([urlPath, lastmod(name, body)]);
 }
 // Prospect previews: prospects/<slug>.json becomes buildboosters.com/preview/<slug> (their default style)
