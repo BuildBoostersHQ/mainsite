@@ -313,7 +313,24 @@ setInterval(tick,4000)})();
 
 
 <section class="block alt"><div class="wrap site">
-<img src="/images/client-site-mockup-navy.webp" alt="A contractor website built by Build Boosters, shown on desktop, laptop, tablet and phone" loading="lazy">
+<div class="rot" id="siteRot" aria-roledescription="carousel" aria-label="Websites built by Build Boosters">
+<img class="on" src="/images/client-site-mockup-lawncat.webp" alt="LawnCat Lawn Care website built by Build Boosters, shown on desktop, laptop, tablet and phone" width="1600" height="800">
+<img src="/images/client-site-mockup-finish-line.webp" alt="Finish Line Maintenance website built by Build Boosters, shown on desktop, laptop, tablet and phone" width="1600" height="800" loading="lazy">
+<img src="/images/client-site-mockup-carlos-brian.webp" alt="Carlos and Brian Handyman website built by Build Boosters, shown on desktop, laptop, tablet and phone" width="1600" height="800" loading="lazy">
+<div class="dots"><button type="button" class="on" aria-label="Show website 1"></button><button type="button" aria-label="Show website 2"></button><button type="button" aria-label="Show website 3"></button></div>
+</div>
+<script>
+// Rotates the website mockups with a fade. Holds still while the section is off screen, the tab is hidden or a
+// pointer is over it, and not at all for reduced-motion visitors.
+(function(){var r=document.getElementById("siteRot");if(!r)return;var im=[].slice.call(r.querySelectorAll("img")),dt=[].slice.call(r.querySelectorAll(".dots button")),at=0,seen=false,hover=false,t;
+function show(n){at=(n+im.length)%im.length;im.forEach(function(x,k){x.classList.toggle("on",k===at)});dt.forEach(function(x,k){x.classList.toggle("on",k===at)})}
+dt.forEach(function(b,k){b.addEventListener("click",function(){show(k);clearInterval(t);if(!matchMedia("(prefers-reduced-motion: reduce)").matches)t=setInterval(tick,4500)})});
+if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+function tick(){if(!seen||hover||document.hidden)return;show(at+1)}
+new IntersectionObserver(function(e){seen=e[0].isIntersecting}).observe(r);
+r.addEventListener("pointerenter",function(){hover=true});r.addEventListener("pointerleave",function(){hover=false});
+t=setInterval(tick,4500)})();
+</script>
 <div>
 <span class="eyebrow">Websites</span>
 <h2 class="h2">We build a website that gets you calls.</h2>
