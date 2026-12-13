@@ -46,8 +46,10 @@ function fakeSite(files) {
   const fetchFn = async (url, opts = {}) => {
     const u = new URL(url);
     calls.push({ path: u.pathname, method: opts.method || 'GET' });
+    calls[calls.length - 1].headers = opts.headers || {};
     const body = files[u.pathname];
-    return body == null ? new Response('not found', { status: 404 }) : new Response(body, { status: 200 });
+    if (body == null) return new Response('not found', { status: 404 });
+    return new Response(body, { status: 200, headers: { 'content-type': u.pathname.endsWith('.md') ? 'text/markdown; charset=utf-8' : 'text/html; charset=utf-8' } });
   };
   return { fetchFn, calls };
 }
@@ -213,4 +215,19 @@ test('the middleware runs on page addresses only', async () => {
   for (const p of ['/', '/pricing', '/no-such-page', '/welcome/abc']) assert.ok(re.test(p), `runs on ${p}`);
   for (const p of ['/api/form-check', '/pricing.md', '/llms.txt', '/sitemap.xml', '/assets/css/site.css', '/images/a.webp', '/favicon.ico'])
     assert.ok(!re.test(p), `skips ${p}`);
+});
+
+test('a lookup that does not come back as Markdown is not served as Markdown', async () => {
+  // A protected preview answers every lookup with its HTML login page and a 200.
+  const fetchFn = async () => new Response('<html>Log in</html>', { status: 200, headers: { 'content-type': 'text/html' } });
+  const res = await md.handle(req('/help', 'text/markdown, text/html'), fetchFn);
+  assert.strictEqual(res.headers.get('x-middleware-next'), '1');
+});
+
+test('lookups carry the preview bypass header and cookie when the request has them', async () => {
+  const { fetchFn, calls } = fakeSite({ '/index.md': '# Home\n' });
+  const r = new Request('https://x.vercel.app/', { headers: { accept: 'text/markdown', cookie: '_vercel_jwt=abc', 'x-vercel-protection-bypass': 's3cret' } });
+  await md.handle(r, fetchFn);
+  assert.strictEqual(calls[0].headers.cookie, '_vercel_jwt=abc');
+  assert.strictEqual(calls[0].headers['x-vercel-protection-bypass'], 's3cret');
 });
