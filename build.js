@@ -3,6 +3,7 @@
 // head tags and tracking live once in src/partials and are stamped into every page here.
 const fs = require('fs');
 const path = require('path');
+const { pageMarkdown } = require('./lib/agent-markdown');
 
 const ROOT = __dirname;
 const SRC = path.join(ROOT, 'src');
@@ -125,6 +126,8 @@ const AREA_SERVED = [
   ...COUNTIES.map((c) => ({ '@type': 'AdministrativeArea', name: c + ', FL' })),
 ];
 
+const KNOWS_ABOUT = ['Websites for contractors', 'Texts to missed calls', 'Review requests', 'Google Business Profile', 'Google Maps and local search'];
+
 const PLANS = [['Essentials', 147], ['All In One', 279], ['Dominance', 497]];
 
 // The same services listed on the Google Business Profile, so the two never drift apart.
@@ -142,6 +145,10 @@ const PERSON = { '@type': 'Person', '@id': PERSON_ID, name: FULL_NAME, alternate
 const ORG = { '@type': ['Organization', 'ProfessionalService'], '@id': ORG_ID, name: 'Build Boosters', alternateName: ['BuildBoosters', 'buildboosters.com'], url: SITE + '/',
   slogan: 'Website Design & Marketing Systems For Contractors',
   description: 'Build Boosters builds websites and follow-up systems for contractors and home service businesses, with missed-call text back and automatic review requests.',
+  // The main product terms, most important first. Agents and search tools read these to tell what the brand
+  // is (a search for "Build Boosters websites for contractors"), so every term must also appear in the
+  // home page's own text. tests/agent-markdown.test.js checks that.
+  knowsAbout: KNOWS_ABOUT,
   founder: { '@id': PERSON_ID },
   image: SHARE_IMAGE,
   logo: { '@type': 'ImageObject', url: 'https://files.leadconnectorhq.com/file/6af6120d4a2360a4d7beffc8/bb-icon.png' },
@@ -306,6 +313,10 @@ function collapseFaqs(body) {
     block.replace(/<div>\s*(<h3[^>]*>[\s\S]*?<\/h3>)([\s\S]*?)<\/div>/g, '<details><summary>$1</summary>$2</details>'));
 }
 
+// Every indexable page is also written as Markdown (dist/<page>.md) for AI agents. middleware.js serves it at the
+// page's own address to requests that send Accept: text/markdown. Client demos and noindex pages are left out.
+const hasMarkdown = (fm) => (fm.layout || 'site') !== 'demo' && !/noindex/.test(fm.robots || '');
+
 function render(name, fm, body) {
   const urlPath = name === 'index' ? '/' : '/' + name;
   const layout = fm.layout || 'site';
@@ -318,6 +329,8 @@ function render(name, fm, body) {
     .replace('{{og_description_tag}}', fm.description ? `<meta property="og:description" content="${esc(fm.description)}">\n` : '')
     .replace('{{robots_tag}}', fm.robots ? `<meta name="robots" content="${esc(fm.robots)}">\n` : '')
     .replace(/{{path}}/g, urlPath);
+  // Pages that get a Markdown copy (see hasMarkdown) say where it is, for AI agents.
+  if (hasMarkdown(fm)) head += `<link rel="alternate" type="text/markdown" href="${SITE}${name === 'index' ? '/index' : urlPath}.md">\n`;
   const year = String(new Date().getFullYear());
   let html = '<!doctype html>\n<html lang="en">\n<head>\n' + head;
   // Demo sites: apply the visitor's saved light/dark choice before paint (toggle lives in demo.js).
@@ -500,11 +513,17 @@ function lastmod(name, body) {
   try { return execSync(`git log -1 --format=%cs -- src/pages/${name}.html`, { cwd: ROOT, stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim() || ''; } catch (e) { return ''; }
 }
 const urls = [];
+let mdCount = 0;
 for (const { name, fm, body } of pages) {
   const content = name === 'blog' ? blogIndex(body, posts) : addAuthor(body, fm);
   const { html, urlPath, noindex } = render(name, fm, content);
   fs.writeFileSync(path.join(OUT, name + '.html'), useWebp(sizeImages(linkPhone(labelTables(html)))));
   if (!noindex && fm.sitemap !== 'false') urls.push([urlPath, lastmod(name, body)]);
+  if (hasMarkdown(fm)) {
+    fs.writeFileSync(path.join(OUT, name + '.md'), pageMarkdown({ title: fm.title || 'Build Boosters', description: fm.description,
+      body: collapseFaqs(extractInline(content).body), pageUrl: SITE + urlPath }));
+    mdCount++;
+  }
 }
 // Prospect previews: prospects/<slug>.json becomes buildboosters.com/preview/<slug> (their default style)
 // plus /preview/<slug>/<style> for each look. The data is baked into the page, so the links carry no parameters.
@@ -561,4 +580,4 @@ fs.writeFileSync(path.join(OUT, 'sitemap.xml'),
   '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
   urls.map(([u, d]) => `  <url><loc>${SITE}${u}</loc>${d ? `<lastmod>${d}</lastmod>` : ''}</url>`).join('\n') + '\n</urlset>\n');
 fs.writeFileSync(path.join(OUT, 'robots.txt'), fs.readFileSync(path.join(SRC, 'robots.txt'), 'utf8'));
-console.log(`Built ${fs.readdirSync(OUT).filter((f) => f.endsWith('.html')).length} pages, ${urls.length} in the sitemap, ${posts.length} on the blog.`);
+console.log(`Built ${fs.readdirSync(OUT).filter((f) => f.endsWith('.html')).length} pages, ${urls.length} in the sitemap, ${posts.length} on the blog, ${mdCount} as Markdown.`);
