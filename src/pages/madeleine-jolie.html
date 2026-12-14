@@ -37,10 +37,12 @@ nav: about
 .fp-cta small{color:rgba(255,255,255,.65);font-size:14px}
 .fp-list{margin:0 0 22px;padding-left:22px;display:grid;gap:10px;font-size:18px;line-height:1.55}
 .fp-list li::marker{color:var(--accent);font-weight:800}
-.fp-photo{margin:0;border-radius:24px;overflow:hidden;border:1px solid var(--line)}.fp-photo img{display:block;width:100%;height:auto}.fp-photo figcaption{padding:10px 16px;font-size:14px;color:var(--muted);background:var(--soft)}.fp-meet{display:grid;grid-template-columns:1fr minmax(0,340px);gap:48px;align-items:center}.fp-speak{margin:0}
-.fp-meet .fp-stats{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:28px}
+.fp-photo{margin:0;border-radius:24px;overflow:hidden;border:1px solid var(--line)}.fp-photo img{display:block;width:100%;height:auto}.fp-photo figcaption{padding:10px 16px;font-size:14px;color:var(--muted);background:var(--soft)}.fp-meet{display:grid;grid-template-columns:1fr minmax(0,460px);gap:48px;align-items:center}.fp-speak{margin:0}
+.fp-meet .fp-stats{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:28px}.fp-meet .fp-stat b{font-size:clamp(36px,3.6vw,60px);white-space:nowrap}
 .fp-split{display:grid;grid-template-columns:minmax(0,420px) 1fr;gap:56px;align-items:start;margin-top:28px}.fp-split p{margin-top:0}
-@media (max-width:860px){.fp-meet{grid-template-columns:1fr;gap:28px}.fp-meet .fp-photo{max-width:340px}.fp-split{grid-template-columns:1fr;gap:28px}.fp-split .fp-photo{max-width:420px}}
+.fp-anno{position:relative}.fp-anno svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.fp-anno text{font:800 50px var(--cond);letter-spacing:.06em;fill:#fff;stroke:rgba(10,14,22,.85);stroke-width:9px;paint-order:stroke;stroke-linejoin:round}.fp-anno path{fill:none;stroke:#fff;stroke-width:6px;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))}
+.fp-path{margin-top:72px}
+@media (max-width:860px){.fp-meet{grid-template-columns:1fr;gap:28px}.fp-meet .fp-photo{max-width:420px}.fp-split{grid-template-columns:1fr;gap:28px}.fp-split .fp-photo{max-width:420px}}
 @media (max-width:520px){.fp-meet .fp-stats{grid-template-columns:1fr}}
 .fp-name{display:block;font:800 clamp(20px,2.6vw,30px)/1.1 var(--cond);letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin-bottom:14px}.fp-fifa{display:grid;grid-template-columns:1.1fr 1fr;gap:48px;align-items:center}.fp-fifa .h2{margin-bottom:20px}.fp-fifa p{font-size:18px;line-height:1.7;margin:0 0 16px}.fp-where{margin:26px 0 0;font:800 15px/1.4 var(--cond);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}.fp-where b{color:var(--fg)}.fp-big{font-size:clamp(24px,3vw,34px);font-weight:800;letter-spacing:-.02em;line-height:1.2;margin:0 0 14px}.fp-big a{color:inherit}
 @media (max-width:860px){.fp-fifa{grid-template-columns:1fr;gap:28px}}
@@ -90,7 +92,7 @@ nav: about
 </div>
 </div></section>
 
-<section class="block"><div class="wrap fp-prose">
+<section class="block"><div class="wrap"><div class="fp-prose">
 <span class="eyebrow">Experience</span>
 <h2 class="h2">I'm not just someone who learned how to sell software. I've built it.</h2>
 <p>Before Build Boosters, I spent years developing digital products, studying customer behavior and building systems that help businesses grow.</p>
@@ -101,10 +103,21 @@ nav: about
 <p>A beautiful website is worthless if nobody calls.</p>
 <p>And the most sophisticated software in the world is worthless if the person paying for it can't figure out how to use it.</p>
 <p class="big">That's the philosophy behind everything we build.</p>
+</div>
+<div class="fp-path">
+<span class="eyebrow">My path</span>
+<h2 class="h2">From creator to CEO.</h2>
+<ol class="fp-time">
+<li><time>2020–2025</time><div><h3>The gaming and creator years</h3><p>Built digital products, grew online communities, managed developers and generated over 32 million organic views.</p><p>Learned how to get people's attention and build technology they genuinely wanted to use.</p></div></li>
+<li><time>2024</time><div><h3>From gaming to the World Cup</h3><p>Developed interactive training initiatives supporting tournament preparation across 16 host cities.</p><p>Received FIFA's Best Intern Award from FIFA President Gianni Infantino.</p></div></li>
+<li><time>2025–2026</time><div><h3>Inside the marketing technology industry</h3><p>Built attribution infrastructure, studied customer acquisition and helped affiliate partners achieve significant growth at HighLevel.</p></div></li>
+<li><time>2026–Present</time><div><h3>Building something of my own</h3><p>Founded Build Boosters to bring accessible, sophisticated marketing technology to independent contractors.</p></div></li>
+</ol>
+</div>
 </div></section>
 
-<section class="block"><div class="wrap fp-fifa">
-<figure class="fp-photo"><img src="/images/madeleine-jolie-fifa-best-intern-award-gianni-infantino.jpg" width="1600" height="1065" alt="Madeleine Jolie holding her FIFA Best Intern Award certificate next to FIFA President Gianni Infantino" loading="lazy"></figure>
+<section class="block alt"><div class="wrap fp-fifa">
+<figure class="fp-photo fp-anno"><img src="/images/madeleine-jolie-fifa-best-intern-award-gianni-infantino-crop.jpg" width="950" height="850" alt="Madeleine Jolie holding her FIFA Best Intern Award certificate next to FIFA President Gianni Infantino" loading="lazy"><svg viewBox="0 0 950 850" aria-hidden="true"><g transform="rotate(-5 830 230)"><text x="940" y="215" text-anchor="end">FIFA</text><text x="940" y="265" text-anchor="end">PRESIDENT</text></g><path d="M812 160 C800 100 705 88 618 128"/><path d="M646 104 L616 129 L652 141"/></svg></figure>
 <div>
 <span class="eyebrow">2024</span>
 <h2 class="h2">From building gaming communities to the world's biggest sporting event.</h2>
@@ -114,16 +127,6 @@ nav: about
 <p>That's just as true for a global sporting event as it is for a family-owned plumbing business.</p>
 </div></div></section>
 
-<section class="block alt"><div class="wrap">
-<span class="eyebrow">My path</span>
-<h2 class="h2">From creator to CEO.</h2>
-<ol class="fp-time">
-<li><time>2020–2025</time><div><h3>The gaming and creator years</h3><p>Built digital products, grew online communities, managed developers and generated over 32 million organic views.</p><p>Learned how to get people's attention and build technology they genuinely wanted to use.</p></div></li>
-<li><time>2024</time><div><h3>From gaming to the World Cup</h3><p>Developed interactive training initiatives supporting tournament preparation across 16 host cities.</p><p>Received FIFA's Best Intern Award from FIFA President Gianni Infantino.</p></div></li>
-<li><time>2025–2026</time><div><h3>Inside the marketing technology industry</h3><p>Built attribution infrastructure, studied customer acquisition and helped affiliate partners achieve significant growth at HighLevel.</p></div></li>
-<li><time>2026–Present</time><div><h3>Building something of my own</h3><p>Founded Build Boosters to bring accessible, sophisticated marketing technology to independent contractors.</p></div></li>
-</ol>
-</div></section>
 
 <section class="block"><div class="wrap">
 <span class="eyebrow">What I believe</span>
