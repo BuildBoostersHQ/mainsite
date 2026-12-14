@@ -37,8 +37,11 @@ nav: about
 .fp-cta small{color:rgba(255,255,255,.65);font-size:14px}
 .fp-list{margin:0 0 22px;padding-left:22px;display:grid;gap:10px;font-size:18px;line-height:1.55}
 .fp-list li::marker{color:var(--accent);font-weight:800}
-.fp-photo{margin:0;border-radius:24px;overflow:hidden;border:1px solid var(--line)}.fp-photo img{display:block;width:100%;height:auto}.fp-photo figcaption{padding:10px 16px;font-size:14px;color:var(--muted);background:var(--soft)}.fp-meet{display:grid;grid-template-columns:1fr minmax(0,340px);gap:48px;align-items:center}.fp-speak{margin:0 0 28px;max-width:520px}
-@media (max-width:860px){.fp-meet{grid-template-columns:1fr;gap:28px}.fp-meet .fp-photo{max-width:340px}}
+.fp-photo{margin:0;border-radius:24px;overflow:hidden;border:1px solid var(--line)}.fp-photo img{display:block;width:100%;height:auto}.fp-photo figcaption{padding:10px 16px;font-size:14px;color:var(--muted);background:var(--soft)}.fp-meet{display:grid;grid-template-columns:1fr minmax(0,340px);gap:48px;align-items:center}.fp-speak{margin:0}
+.fp-meet .fp-stats{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:28px}
+.fp-split{display:grid;grid-template-columns:minmax(0,420px) 1fr;gap:56px;align-items:start;margin-top:28px}.fp-split p{margin-top:0}
+@media (max-width:860px){.fp-meet{grid-template-columns:1fr;gap:28px}.fp-meet .fp-photo{max-width:340px}.fp-split{grid-template-columns:1fr;gap:28px}.fp-split .fp-photo{max-width:420px}}
+@media (max-width:520px){.fp-meet .fp-stats{grid-template-columns:1fr}}
 .fp-name{display:block;font:800 clamp(20px,2.6vw,30px)/1.1 var(--cond);letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin-bottom:14px}.fp-fifa{display:grid;grid-template-columns:1.1fr 1fr;gap:48px;align-items:center}.fp-fifa .h2{margin-bottom:20px}.fp-fifa p{font-size:18px;line-height:1.7;margin:0 0 16px}.fp-where{margin:26px 0 0;font:800 15px/1.4 var(--cond);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}.fp-where b{color:var(--fg)}.fp-big{font-size:clamp(24px,3vw,34px);font-weight:800;letter-spacing:-.02em;line-height:1.2;margin:0 0 14px}.fp-big a{color:inherit}
 @media (max-width:860px){.fp-fifa{grid-template-columns:1fr;gap:28px}}
 .fp-bar{background:var(--main);color:#fff}.fp-bar .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:22px 56px;padding-block:34px}.fp-bar span{font:800 14px/1 var(--cond);letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.7)}.fp-bar ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:22px clamp(34px,6vw,84px)}.fp-bar img{display:block;width:auto;max-width:none}.fp-bar .l-hl{height:clamp(40px,4.6vw,56px)}.fp-bar .l-fifa{height:clamp(34px,3.8vw,46px)}.fp-bar .l-ritz{height:clamp(64px,7vw,92px)}
@@ -58,8 +61,6 @@ nav: about
 <div class="fp-meet"><div>
 <span class="eyebrow">The experience behind Build Boosters</span>
 <h2 class="h2">The numbers behind the founder.</h2>
-</div>
-<figure class="fp-photo"><img src="/images/madeleine-jolie-portrait-miami-brickell.jpg" width="1000" height="1333" alt="Madeleine Jolie, founder of Build Boosters, in front of the Brickell skyline in Miami" loading="lazy"></figure></div>
 <div class="fp-stats">
 <div class="fp-stat"><b>32.6M+</b><span>Organic TikTok views across 279 videos</span></div>
 <div class="fp-stat"><b>117K</b><span>Nearly 117,000 average views per video. Zero paid promotion.</span></div>
@@ -68,14 +69,17 @@ nav: about
 <div class="fp-stat"><b>124+</b><span>Channels using software I developed, reaching 168,000+ monthly viewers</span></div>
 <div class="fp-stat"><b>Millions</b><span>In monthly marketing spend informed by attribution infrastructure I designed and coded</span></div>
 </div>
+</div>
+<figure class="fp-photo"><img src="/images/madeleine-jolie-portrait-miami-brickell.jpg" width="1000" height="1333" alt="Madeleine Jolie, founder of Build Boosters, in front of the Brickell skyline in Miami" loading="lazy"></figure></div>
 </div></section>
 
-<section class="block alt"><div class="wrap fp-prose">
+<section class="block alt"><div class="wrap fp-split" style="margin-top:0;align-items:center">
+<figure class="fp-photo"><img src="/images/old-school-carpet-wall-ad-brooklyn.jpg" width="900" height="1154" alt="Hand-painted brick wall ad on my grandfather's carpet store in Brooklyn reading Say no to drugs but yes to rugs, Carpets by Certified" loading="lazy"><figcaption>My grandfather's carpet store in Brooklyn. A brick wall and a great line.</figcaption></figure>
+<div class="fp-prose">
 <span class="eyebrow">Why I started this</span>
 <h2 class="h2">My grandfather didn't need a marketing agency.</h2>
 <p>He ran a small business in Brooklyn for decades. His reputation, his relationships and his face on the side of his truck did the marketing.</p>
 <p>People knew him. They trusted him. They recommended him.</p>
-<figure class="fp-photo" style="max-width:420px;margin:26px 0"><img src="/images/old-school-carpet-wall-ad-brooklyn.jpg" width="900" height="1154" alt="Hand-painted brick wall ad on my grandfather's carpet store in Brooklyn reading Say no to drugs but yes to rugs, Carpets by Certified" loading="lazy"><figcaption>My grandfather's carpet store in Brooklyn. A brick wall and a great line.</figcaption></figure>
 <p>Today, a customer pulls out their phone, searches Google and calls whoever looks trustworthy and answers first.</p>
 <p>The best contractor doesn't always get the job anymore.</p>
 <p>And that bothers me.</p>
@@ -83,6 +87,7 @@ nav: about
 <p>So I started Build Boosters.</p>
 <p>Because you shouldn't have to become a marketing genius, learn seventeen different apps or pay an agency thousands of dollars just to compete with the guy down the road.</p>
 <p class="big">You learned your trade. I learned mine.<br>Let's keep it that way.</p>
+</div>
 </div></section>
 
 <section class="block"><div class="wrap fp-prose">
@@ -149,11 +154,15 @@ nav: about
 </div>
 </div></section>
 
-<section class="block"><div class="wrap fp-prose">
+<section class="block"><div class="wrap">
+<div class="fp-prose">
 <span class="eyebrow">Book Madeleine</span>
 <h2 class="h2">Let's talk about technology without making it boring.</h2>
 <p>Interviews. Podcasts. Industry panels. Stages. Expert commentary. I've spoken at the Scale With Stability Summit and on industry panels, and I'm available for more.</p>
+</div>
+<div class="fp-split">
 <figure class="fp-photo fp-speak"><img src="/images/madeleine-jolie-speaking-scale-with-stability-summit.jpg" width="842" height="877" alt="Madeleine Jolie speaking on stage at the Scale With Stability Summit" loading="lazy"></figure>
+<div class="fp-prose">
 <p><b>I speak about:</b></p>
 <ul class="fp-list">
 <li>Making sophisticated technology accessible to everyday business owners.</li>
@@ -166,6 +175,8 @@ nav: about
 <p>From building gaming communities to developing marketing infrastructure and receiving recognition at FIFA, my career hasn't exactly followed a traditional path.</p>
 <p>That's what makes it interesting.</p>
 <p><b>Media inquiries, interviews and speaking opportunities:</b> email <a href="mailto:press@buildboosters.com">press@buildboosters.com</a> or visit <a href="https://maddiejolie.com" style="text-decoration:underline;font-weight:700">maddiejolie.com</a> for professional information and consulting inquiries.</p>
+</div>
+</div>
 </div></section>
 
 <section class="block alt"><div class="wrap fp-prose">
