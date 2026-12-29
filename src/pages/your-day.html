@@ -1,0 +1,345 @@
+---
+layout: site
+title: Your Day With Build Boosters: What Runs While You Work | Build Boosters
+description: Follow one ordinary contractor's day and see what happens when missed calls get a text back, quotes get followed up and reviews get asked for without you lifting a finger.
+---
+<style>
+.yd{--n0:#07111f;--n1:#0b1a2e;--n2:#11284a;--amb:#f2a20c;--txt:#eef3f9;--mut:#a9b7c9;--ln:rgba(255,255,255,.1);background:var(--n1);color:var(--txt);overflow:clip}
+.yd .t{font:700 15px/1 var(--cond);letter-spacing:.08em;color:var(--amb)}
+/* hero */
+.yd-hero{position:relative;padding:110px 0 90px;text-align:center;background:radial-gradient(1100px 520px at 50% 115%,rgba(242,162,12,.28),transparent 60%),radial-gradient(900px 500px at 50% -10%,#173a63,transparent 70%),var(--n0)}
+.yd-hero h1{font-size:clamp(38px,6.4vw,78px);font-weight:800;letter-spacing:-.035em;max-width:15ch;margin:18px auto 22px}
+.yd-hero h1 span{color:var(--amb)}
+.yd-hero p{max-width:60ch;margin:0 auto 34px;color:var(--mut);font-size:clamp(17px,1.9vw,20px)}
+.yd-hero .ctas{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.yd-hero .btn{padding:16px 26px;font-size:15px}
+.yd-hero .btn.line{color:#fff}
+.yd-ticker{display:inline-flex;align-items:center;gap:12px;padding:9px 18px 9px 12px;border-radius:999px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px var(--ln);font:600 15px/1 var(--font);color:var(--mut)}
+.yd-ticker i{width:10px;height:10px;border-radius:50%;background:#34d399;box-shadow:0 0 0 0 rgba(52,211,153,.6);animation:yd-ping 2s infinite}
+.yd-ticker b{font:700 18px/1 var(--cond);letter-spacing:.05em;color:#fff;min-width:7ch;text-align:left}
+@keyframes yd-ping{70%{box-shadow:0 0 0 10px rgba(52,211,153,0)}100%{box-shadow:0 0 0 0 rgba(52,211,153,0)}}
+.yd-horizon{position:absolute;left:0;right:0;bottom:0;height:2px;background:linear-gradient(90deg,transparent,var(--amb),transparent);opacity:.6}
+/* day */
+.yd-day{padding:90px 0 40px;background:linear-gradient(180deg,var(--n0),var(--n1) 240px)}
+.yd-grid{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:70px;align-items:start}
+.yd-intro{max-width:640px;margin:0 0 40px}
+.yd-intro h2{font-size:clamp(30px,3.6vw,44px);font-weight:800;margin-bottom:14px}
+.yd-intro p{color:var(--mut);margin:0}
+.yd-moments{list-style:none;margin:0;padding:0 0 0 34px;position:relative}
+.yd-moments:before,.yd-fill{content:"";position:absolute;left:7px;top:10px;bottom:10px;width:2px;background:var(--ln);border-radius:2px}
+.yd-fill{bottom:auto;height:0;background:linear-gradient(var(--amb),#ffd27a);box-shadow:0 0 14px rgba(242,162,12,.6);transition:height .15s linear}
+.mo{position:relative;min-height:66vh;padding:12px 0 60px;opacity:.35;transition:opacity .45s}
+.mo.on,.mo:first-child{opacity:1}
+.no-js .mo{opacity:1}
+.mo:before{content:"";position:absolute;left:-34px;top:14px;width:16px;height:16px;border-radius:50%;background:var(--n1);box-shadow:inset 0 0 0 2px rgba(255,255,255,.28);transition:.35s}
+.mo.on:before{background:var(--amb);box-shadow:0 0 0 6px rgba(242,162,12,.18),0 0 22px rgba(242,162,12,.7)}
+.mo .when{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.mo .when .t{font-size:22px}
+.mo .tag{font:700 12px/1 var(--font);padding:6px 10px;border-radius:999px;background:rgba(242,162,12,.14);color:var(--amb)}
+.mo h3{font-size:clamp(26px,3vw,38px);font-weight:800;margin-bottom:16px;max-width:20ch}
+.mo .prob{color:var(--mut);margin:0 0 22px;max-width:58ch}
+.mo .fix{position:relative;margin:0;padding:20px 22px 20px 58px;border-radius:16px;background:linear-gradient(135deg,rgba(242,162,12,.14),rgba(242,162,12,.04));box-shadow:inset 0 0 0 1px rgba(242,162,12,.28);max-width:58ch}
+.mo .fix:before{content:"";position:absolute;left:20px;top:22px;width:24px;height:24px;border-radius:50%;background:var(--amb) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2316191d' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center/15px no-repeat}
+.mo .fix b{display:block;color:#fff;margin-bottom:2px}
+/* stage */
+.yd-stage{position:sticky;top:96px;height:calc(100vh - 120px);max-height:780px;min-height:600px;border-radius:28px;overflow:hidden;background:linear-gradient(180deg,var(--sky1,#1a3a66),var(--sky2,#0b1a2e) 62%);box-shadow:0 40px 90px -40px rgba(0,0,0,.8),inset 0 0 0 1px var(--ln);transition:background .9s;display:flex;flex-direction:column;align-items:center}
+.yd-sky{position:relative;width:100%;height:150px;flex:none}
+.yd-sky svg{position:absolute;inset:0;width:100%;height:100%}
+.yd-sky .arc{fill:none;stroke:rgba(255,255,255,.18);stroke-width:1.5;stroke-dasharray:3 6}
+.yd-orb{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:radial-gradient(circle at 40% 40%,#fff6d8,#ffc443 55%,#f2a20c);box-shadow:0 0 30px 10px rgba(255,196,67,.45);transition:left .9s cubic-bezier(.5,0,.2,1),top .9s cubic-bezier(.5,0,.2,1),background .6s,box-shadow .6s}
+.yd-stage.night .yd-orb{background:radial-gradient(circle at 35% 35%,#fff,#dfe6f2 60%,#aab6c8);box-shadow:0 0 26px 6px rgba(200,215,240,.3)}
+.yd-stars{position:absolute;inset:0;opacity:0;transition:opacity .9s;background-image:radial-gradient(1.5px 1.5px at 12% 30%,#fff,transparent),radial-gradient(1px 1px at 28% 60%,#fff,transparent),radial-gradient(1.5px 1.5px at 46% 18%,#fff,transparent),radial-gradient(1px 1px at 64% 44%,#fff,transparent),radial-gradient(1.5px 1.5px at 82% 24%,#fff,transparent),radial-gradient(1px 1px at 90% 62%,#fff,transparent),radial-gradient(1px 1px at 6% 70%,#fff,transparent)}
+.yd-stage.night .yd-stars{opacity:.9}
+.yd-clock{position:absolute;left:0;right:0;bottom:14px;text-align:center;font:800 40px/1 var(--cond);letter-spacing:.03em;color:#fff;text-shadow:0 2px 20px rgba(0,0,0,.35)}
+.yd-clock small{display:block;font:600 13px/1.3 var(--font);letter-spacing:0;color:rgba(255,255,255,.75);margin-top:6px}
+/* phone */
+.yd-ph{width:268px;flex:none;margin-top:8px;border-radius:40px;background:#05080c;padding:10px;box-shadow:0 30px 60px -20px rgba(0,0,0,.75),inset 0 0 0 2px #2a3442}
+.yd-scr{position:relative;height:420px;border-radius:31px;background:#f2f3f7;overflow:hidden;padding:42px 12px 12px;display:flex;flex-direction:column;gap:8px;color:#141b24}
+.yd-scr:before{content:"";position:absolute;top:11px;left:50%;width:76px;height:20px;margin-left:-38px;border-radius:12px;background:#05080c}
+.yd-scr .who{text-align:center;font:700 12px/1.2 var(--font);color:#5b6575;padding-bottom:6px;border-bottom:1px solid #e1e4ea;margin-bottom:2px}
+.yd-scr .who b{display:block;font-size:14px;color:#141b24}
+.bub{max-width:84%;padding:8px 11px;border-radius:16px;font:500 12.5px/1.38 var(--font);background:#e3e6eb;align-self:flex-start}
+.bub.me{background:#2f7cf6;color:#fff;align-self:flex-end}
+.bub.auto{position:relative}
+.bub.auto:after{content:"Sent automatically";position:absolute;right:4px;bottom:-15px;font:600 9.5px/1 var(--font);color:#8a93a3;white-space:nowrap}
+.bub.auto+.bub{margin-top:10px}
+.ntf{align-self:stretch;background:#fff;border-radius:14px;padding:9px 11px;box-shadow:0 3px 12px rgba(0,0,0,.08);font:500 12px/1.35 var(--font)}
+.ntf b{display:block;font:800 10px/1.4 var(--font);letter-spacing:.06em;text-transform:uppercase;color:#e5484d}
+.ntf.ok b{color:#16a34a}.ntf.bl b{color:#2f7cf6}.ntf.am b{color:#c27c00}
+.row{display:grid;grid-template-columns:30px 1fr auto;gap:9px;align-items:center;background:#fff;border-radius:12px;padding:8px 10px;font:500 11.5px/1.3 var(--font)}
+.row i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:800 12px/1 var(--font);font-style:normal;color:#fff;background:#2f7cf6}
+.row b{display:block;font-size:12.5px}.row small{color:#8a93a3;font-size:10px}
+.yd-scr .sp{flex:1}
+.yd-ph.swap .yd-scr>*{animation:yd-in .5s both}
+.yd-ph.swap .yd-scr>*:nth-child(2){animation-delay:.25s}.yd-ph.swap .yd-scr>*:nth-child(3){animation-delay:.7s}.yd-ph.swap .yd-scr>*:nth-child(4){animation-delay:1.15s}.yd-ph.swap .yd-scr>*:nth-child(5){animation-delay:1.6s}.yd-ph.swap .yd-scr>*:nth-child(6){animation-delay:2s}
+@keyframes yd-in{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+.mo .yd-ph{display:none}
+/* recap */
+.yd-recap{padding:100px 0;background:radial-gradient(900px 480px at 50% 0%,#173a63,transparent 70%),var(--n0);text-align:center}
+.yd-recap h2{font-size:clamp(32px,4.4vw,54px);font-weight:800;letter-spacing:-.03em;max-width:18ch;margin:0 auto 16px}
+.yd-recap h2 span{color:var(--amb)}
+.yd-recap>.wrap>p{color:var(--mut);max-width:58ch;margin:0 auto 46px}
+.yd-list{list-style:none;padding:0;margin:0 auto 60px;max-width:960px;display:grid;grid-template-columns:repeat(4,1fr);gap:14px;text-align:left}
+.yd-list li{padding:18px 18px 20px;border-radius:16px;background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px var(--ln);font-size:15px;line-height:1.45;color:var(--mut);opacity:0;transform:translateY(14px);transition:opacity .5s,transform .5s}
+.yd-list.in li{opacity:1;transform:none}
+.yd-list li .t{display:block;font-size:14px;margin-bottom:8px}
+.yd-list li b{color:#fff;font-weight:700}
+.no-js .yd-list li{opacity:1;transform:none}
+.yd-plans{display:grid;grid-template-columns:1fr 1fr;gap:18px;max-width:820px;margin:0 auto;text-align:left}
+.yd-plan{padding:28px 26px;border-radius:22px;background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px var(--ln)}
+.yd-plan.hl{background:linear-gradient(160deg,rgba(242,162,12,.16),rgba(242,162,12,.03));box-shadow:inset 0 0 0 1.5px rgba(242,162,12,.55)}
+.yd-plan h3{font-size:24px;font-weight:800;margin-bottom:4px}
+.yd-plan .pr{font:800 44px/1 var(--cond);color:#fff;margin:14px 0 4px}
+.yd-plan .pr small{font:600 15px/1 var(--font);color:var(--mut)}
+.yd-plan .fee{font-size:13px;color:var(--mut);margin:0 0 14px}
+.yd-plan p{color:var(--mut);font-size:15.5px;margin:0 0 20px}
+.yd-plan .btn{width:100%}
+.yd-plan .btn.line{color:#fff}
+.yd-close{padding:90px 0 100px;text-align:center;background:var(--n1)}
+.yd-close h2{font-size:clamp(34px,5vw,62px);font-weight:800;letter-spacing:-.03em;margin-bottom:16px}
+.yd-close h2 span{color:var(--amb)}
+.yd-close p{color:var(--mut);max-width:54ch;margin:0 auto 30px}
+/* phones and tablets */
+@media (max-width:980px){
+  .yd-grid{grid-template-columns:1fr;gap:0}
+  .yd-stage{display:none}
+  .mo{min-height:0;padding-bottom:70px;opacity:1}
+  .mo .yd-ph{display:block;margin:30px 0 0}
+  .mo .yd-scr{height:auto;min-height:300px}
+  .yd-list{grid-template-columns:1fr 1fr}
+}
+@media (max-width:600px){
+  .yd-hero{padding:80px 0 70px}
+  .yd-day{padding-top:60px}
+  .yd-moments{padding-left:28px}
+  .mo:before{left:-28px}
+  .yd-list,.yd-plans{grid-template-columns:1fr}
+  .mo .yd-ph{width:100%;max-width:300px}
+}
+@media (prefers-reduced-motion:reduce){
+  .yd *,.yd *:before{animation:none!important;transition:none!important}
+  .yd-list li{opacity:1;transform:none}
+}
+</style>
+
+<div class="yd" id="yd">
+
+<section class="yd-hero">
+  <div class="wrap">
+    <span class="yd-ticker" aria-hidden="true"><i></i><b id="ydTick">6:00 AM</b>Your system is on</span>
+    <h1>You run the jobs. <span>We run everything else.</span></h1>
+    <p>Here is one ordinary week with Build Boosters running in the background, starting with the call you miss on a ladder and ending with the estimate request that comes in while you're asleep. Scroll through it and watch what gets handled without you.</p>
+    <div class="ctas"><a class="btn" href="#day">Walk Me Through the Day</a><a class="btn line" href="/#build">Show Me My Free Demo</a></div>
+  </div>
+  <div class="yd-horizon"></div>
+</section>
+
+<section class="yd-day" id="day">
+  <div class="wrap yd-grid">
+    <div>
+      <div class="yd-intro">
+        <h2>A Tuesday for a roofer on our system.</h2>
+        <p>You'll see what goes wrong on a normal day and what the system does about it. Every piece below is something we set up for you and keep running, and you handle all of it from the phone already in your pocket.</p>
+      </div>
+      <ol class="yd-moments" id="ydMoments">
+        <li class="yd-fill" id="ydFill" aria-hidden="true"></li>
+
+        <li class="mo" data-h="7.2" data-label="7:12 AM" data-sky="#f6a85b,#3b2a52">
+          <div class="when"><span class="t">7:12 AM</span></div>
+          <h3>You're on a ladder when Melissa calls.</h3>
+          <p class="prob">Your phone buzzes in your pocket and you can't let go of the gutter to answer it. Melissa has water coming through her kitchen ceiling, so if nobody picks up she'll call the next roofer on Google, and that roofer gets the job.</p>
+          <p class="fix"><b>She gets a text back in under a minute.</b>It comes from your business number, tells her you're on a job and asks what she needs, so she answers you instead of calling someone else.</p>
+          <div class="yd-ph"><div class="yd-scr">
+            <div class="ntf"><b>Missed call</b>Melissa T. (305) 555-0148</div>
+            <div class="bub me auto">Hi Melissa, this is Ridgeline Roofing. Sorry we missed you, we're up on a roof right now. What can we help you with?</div>
+            <div class="bub">Leak over my kitchen after last night's rain. Can someone look at it today?</div>
+            <div class="bub me">Yes. I can be there at 3. Does that work?</div>
+          </div></div>
+        </li>
+
+        <li class="mo" data-h="9.67" data-label="9:40 AM" data-sky="#7fb3e8,#16315a">
+          <div class="when"><span class="t">9:40 AM</span></div>
+          <h3>Dave asks for an estimate before he leaves for work.</h3>
+          <p class="prob">Dave found your website last night, looked through photos of your real jobs and decided you're the one he wants. If his request goes to an email inbox you check on Sundays, he'll have hired somebody else by then.</p>
+          <p class="fix"><b>His request lands right next to your texts.</b>Dave gets an automatic confirmation so he knows it went through, and you see his name, address and what he needs on your phone the moment he hits send.</p>
+          <div class="yd-ph"><div class="yd-scr">
+            <div class="ntf bl"><b>New estimate request</b>Dave R. wants a roof inspection on a two-story house in Coral Gables.</div>
+            <div class="bub me auto">Thanks Dave, we got your request. We'll reach out today to set up a time to come take a look.</div>
+            <div class="bub">Perfect, thank you!</div>
+          </div></div>
+        </li>
+
+        <li class="mo" data-h="12.33" data-label="12:20 PM" data-sky="#5aa7ef,#153a6a">
+          <div class="when"><span class="t">12:20 PM</span></div>
+          <h3>You catch up with everybody from the truck at lunch.</h3>
+          <p class="prob">On a normal day, forms sit in your email and texts are scattered between your cell and the office line, so somebody always slips through the cracks.</p>
+          <p class="fix"><b>Everything sits in one app, under one business number.</b>You reply to Melissa and call Dave back from the same list in about four minutes, and your personal number stays personal.</p>
+          <div class="yd-ph"><div class="yd-scr">
+            <div class="who"><b>Inbox</b>Ridgeline Roofing</div>
+            <div class="row"><i>M</i><span><b>Melissa T.</b>Yes, 3 works great, thank you!</span><small>7:20</small></div>
+            <div class="row"><i style="background:#16a34a">D</i><span><b>Dave R.</b>Estimate request from your website</span><small>9:40</small></div>
+            <div class="row"><i style="background:#c27c00">J</i><span><b>Jen P.</b>Missed call, text sent back</span><small>11:05</small></div>
+            <div class="row"><i style="background:#7c3aed">H</i><span><b>Hendersons</b>Quote sent last Tuesday</span><small>Tue</small></div>
+          </div></div>
+        </li>
+
+        <li class="mo" data-h="14.75" data-label="2:45 PM" data-sky="#4f97df,#14315a">
+          <div class="when"><span class="t">2:45 PM</span><span class="tag">All In One</span></div>
+          <h3>The Hendersons never answered your quote.</h3>
+          <p class="prob">You sent them a price a week ago, and between four other jobs you forgot to check back, which is how good quotes quietly turn into nothing.</p>
+          <p class="fix"><b>A friendly follow-up goes out for you.</b>The texts are spaced out over a few weeks so you never sound pushy, and they stop the moment the Hendersons reply.</p>
+          <div class="yd-ph"><div class="yd-scr">
+            <div class="who"><b>The Hendersons</b>Roof replacement quote</div>
+            <div class="bub me auto">Hi Karen, just checking in on the roof quote we sent over. Any questions I can answer for you?</div>
+            <div class="bub">Sorry, crazy week! We'd like to go ahead. When can you start?</div>
+            <div class="ntf ok"><b>Follow-up stopped</b>They replied, so the rest of the follow-up texts are canceled.</div>
+          </div></div>
+        </li>
+
+        <li class="mo" data-h="17.08" data-label="5:05 PM" data-sky="#f0a24a,#4a2d4f">
+          <div class="when"><span class="t">5:05 PM</span></div>
+          <h3>You finish the Garcia job and head home.</h3>
+          <p class="prob">Mrs. Garcia loved the work and told you so in the driveway. You meant to ask her for a Google review, but you're tired and hungry and you'll have forgotten by the time you're home.</p>
+          <p class="fix"><b>She gets the review request while she's still happy.</b>The text has a link that opens straight to your Google review page, so it takes her about thirty seconds.</p>
+          <div class="yd-ph"><div class="yd-scr">
+            <div class="bub me auto">Thanks for choosing Ridgeline, Mrs. Garcia! If you're happy with the job, would you leave us a quick Google review? It helps a lot. [link]</div>
+            <div class="bub">Done! You guys were great.</div>
+            <div class="ntf am"><b>New 5-star review</b>"Showed up when they said they would and left the yard cleaner than they found it."</div>
+          </div></div>
+        </li>
+
+        <li class="mo" data-h="19.5" data-label="7:30 PM" data-sky="#6b4a8a,#14203a">
+          <div class="when"><span class="t">7:30 PM</span><span class="tag">All In One</span></div>
+          <h3>Last month's customer sends you her neighbor.</h3>
+          <p class="prob">Your happiest customers would send you work if someone asked them, but asking feels awkward and you never get around to it.</p>
+          <p class="fix"><b>The system asks for you, and thanks them when it works.</b>Happy customers get a text asking if they know anyone who needs a roofer, and every person they send is tracked so you know where the job came from.</p>
+          <div class="yd-ph"><div class="yd-scr">
+            <div class="bub me auto">Hi Linda, it was great working on your roof last month. If you know anyone who needs a roofer, we'd really appreciate you passing our name along!</div>
+            <div class="bub">Actually my neighbor Tom has a few missing shingles. I'll send him your number.</div>
+            <div class="ntf ok"><b>New referral</b>Tom S., sent by Linda M.</div>
+          </div></div>
+        </li>
+
+        <li class="mo" data-h="22.25" data-label="10:15 PM" data-sky="#1b2a52,#060d1a" data-night="1">
+          <div class="when"><span class="t">10:15 PM</span></div>
+          <h3>You're asleep, and your website is still working.</h3>
+          <p class="prob">Homeowners shop for contractors at night on the couch, which is exactly when you're not answering anything.</p>
+          <p class="fix"><b>Your site does the selling while you sleep.</b>A homeowner across town finds real photos of your work and your Google reviews, fills out the form and gets a reply right away, and the request is waiting in your app when you wake up.</p>
+          <div class="yd-ph"><div class="yd-scr" style="background:#e9ebf1">
+            <div class="ntf bl"><b>New estimate request</b>Priya K. needs a flat roof leak checked in Kendall.</div>
+            <div class="bub me auto">Thanks Priya, we got your request. We'll call you first thing in the morning.</div>
+            <div class="sp"></div>
+            <div class="ntf"><b style="color:#5b6575">Waiting for you</b>1 new request and 1 new review came in overnight.</div>
+          </div></div>
+        </li>
+
+        <li class="mo" data-h="16" data-label="Friday" data-sky="#f0a24a,#2a2346" data-fri="1">
+          <div class="when"><span class="t">Friday, 4:00 PM</span></div>
+          <h3>We text you what we did this week.</h3>
+          <p class="prob">With most marketing companies, you pay every month and have no idea what anybody did for the money.</p>
+          <p class="fix"><b>You get a short text, not a report to dig through.</b>It tells you what changed and what's coming next, and when you want something on your site changed, you ask for it from your phone.</p>
+          <div class="yd-ph"><div class="yd-scr">
+            <div class="who"><b>Build Boosters</b>Weekly update</div>
+            <div class="bub">Hey, it's Maddie! This week we added your new metal roofing photos to the site and fixed the phone number on your contact page. Next week we're adding a page for Pinecrest. Anything you want changed?</div>
+            <div class="bub me">Can you put the hurricane special at the top of the site?</div>
+            <div class="bub">On it, you'll see it there Monday.</div>
+          </div></div>
+        </li>
+      </ol>
+    </div>
+
+    <aside class="yd-stage" id="ydStage" aria-hidden="true">
+      <div class="yd-sky">
+        <div class="yd-stars"></div>
+        <svg viewBox="0 0 400 150" preserveAspectRatio="none"><path class="arc" d="M30 132 Q200 -40 370 132"/></svg>
+        <span class="yd-orb" id="ydOrb" style="left:12%;top:80%"></span>
+        <div class="yd-clock"><span id="ydClock">7:12 AM</span><small id="ydCount">Handled for you so far: 1</small></div>
+      </div>
+      <div class="yd-ph" id="ydPhone"><div class="yd-scr"></div></div>
+    </aside>
+  </div>
+</section>
+
+<section class="yd-recap">
+  <div class="wrap">
+    <h2>Eight things got handled. <span>None of them needed you at a desk.</span></h2>
+    <p>You still did the part only you can do, which is the work. Everything around it ran from your business number, your website and one app on your phone.</p>
+    <ul class="yd-list" id="ydList">
+      <li><span class="t">7:12 AM</span><b>Melissa got a text back</b> instead of calling the next roofer.</li>
+      <li><span class="t">9:40 AM</span><b>Dave's estimate request</b> was confirmed and landed in your app.</li>
+      <li><span class="t">12:20 PM</span><b>Every customer was answered</b> from one inbox in about four minutes.</li>
+      <li><span class="t">2:45 PM</span><b>The Hendersons' quote</b> got followed up, and they said yes.</li>
+      <li><span class="t">5:05 PM</span><b>Mrs. Garcia left a review</b> before you got home.</li>
+      <li><span class="t">7:30 PM</span><b>Linda sent you Tom,</b> and you know exactly where he came from.</li>
+      <li><span class="t">10:15 PM</span><b>Priya asked for an estimate</b> while you were asleep.</li>
+      <li><span class="t">Friday</span><b>You knew what we did</b> without opening a report.</li>
+    </ul>
+
+    <div class="yd-plans">
+      <div class="yd-plan">
+        <h3>Essentials</h3>
+        <p class="pr">$147<small> /month</small></p>
+        <p class="fee">Plus a one-time $297 setup fee on monthly billing</p>
+        <p>Your website, a text back to every missed call, a local business number with one inbox and a review request after each job. That covers your morning, your lunch break, the Garcia job and the late-night request.</p>
+        <a class="btn line" href="/pricing#plans">See Essentials</a>
+      </div>
+      <div class="yd-plan hl">
+        <h3>All In One</h3>
+        <p class="pr">$279<small> /month</small></p>
+        <p class="fee">Plus a one-time $297 setup fee on monthly billing</p>
+        <p>Everything in Essentials, plus the quote follow-up that won you the Hendersons and the referral asks that sent you Tom. This is the whole day above, start to finish.</p>
+        <a class="btn" href="/pricing#plans">See All In One</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="yd-close">
+  <div class="wrap">
+    <h2>Want to see your version of this day? <span>Start with your demo.</span></h2>
+    <p>Type in your business name and we'll show you your new website with your name, your trade and your towns on it, before you pay us anything. We set the whole system up for you and walk you through it on a call.</p>
+    <a class="btn" href="/#build">Show Me My Free Demo</a>
+  </div>
+</section>
+
+</div>
+
+<script>
+(function(){
+  var root=document.getElementById('yd');if(!root)return;
+  var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var tick=document.getElementById('ydTick');
+  if(tick&&!reduce){var m=360;setInterval(function(){m=(m+7)%1440;if(m<360)m=360;var h=Math.floor(m/60),mm=m%60,ap=h<12?'AM':'PM',hh=h%12||12;tick.textContent=hh+':'+(mm<10?'0':'')+mm+' '+ap},120)}
+  var mos=[].slice.call(document.querySelectorAll('.mo')),stage=document.getElementById('ydStage'),phone=document.getElementById('ydPhone'),
+      orb=document.getElementById('ydOrb'),clock=document.getElementById('ydClock'),count=document.getElementById('ydCount'),
+      fill=document.getElementById('ydFill'),list=document.getElementById('ydList'),cur=-1;
+  function setOrb(h,night){
+    var t=night?.5:Math.min(1,Math.max(0,(h-6)/14));
+    var x=30+340*t,y=132-2*(1-t)*t*172; /* quadratic curve matching the arc path */
+    orb.style.left=(x/400*100)+'%';orb.style.top=(y/150*100)+'%';
+  }
+  function show(i){
+    if(i===cur)return;cur=i;var mo=mos[i];
+    mos.forEach(function(el,k){el.classList.toggle('on',k===i)});
+    var src=mo.querySelector('.yd-scr');
+    if(phone&&src){var s=phone.querySelector('.yd-scr');s.innerHTML=src.innerHTML;s.style.background=src.style.background||'';phone.classList.remove('swap');void phone.offsetWidth;phone.classList.add('swap')}
+    var sky=(mo.dataset.sky||'').split(',');stage.style.setProperty('--sky1',sky[0]);stage.style.setProperty('--sky2',sky[1]);
+    var night=!!mo.dataset.night;stage.classList.toggle('night',night);
+    setOrb(parseFloat(mo.dataset.h),night);
+    clock.textContent=mo.dataset.fri?'Friday':mo.dataset.label;
+    count.textContent='Handled for you so far: '+(i+1);
+  }
+  function onScroll(){
+    var mid=innerHeight*.5,best=0;
+    for(var i=0;i<mos.length;i++){if(mos[i].getBoundingClientRect().top<mid)best=i}
+    show(best);
+    var ol=document.getElementById('ydMoments').getBoundingClientRect();
+    var p=Math.min(1,Math.max(0,(mid-ol.top)/(ol.height-20)));
+    fill.style.height=(p*(ol.height-20))+'px';
+  }
+  addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',onScroll);onScroll();
+  if(list){if('IntersectionObserver' in window){var io=new IntersectionObserver(function(e){if(e[0].isIntersecting){
+      [].forEach.call(list.children,function(li,k){li.style.transitionDelay=(reduce?0:k*80)+'ms'});list.classList.add('in');io.disconnect()}},{threshold:.2});io.observe(list)}
+    else list.classList.add('in')}
+})();
+</script>
